@@ -1,0 +1,3249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Financial &amp; Administrative Friction Solvers</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        borderRadius: {
+          none: '0px',
+          sm: '0px',
+          DEFAULT: '0px',
+          md: '0px',
+          lg: '0px',
+          xl: '0px',
+          '2xl': '0px',
+          '3xl': '0px',
+          full: '0px'
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      color-scheme: light;
+    }
+    *, *::before, *::after {
+      border-radius: 0px !important;
+      box-shadow: none !important;
+    }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #EAEAE6;
+      color: #111111;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Desktop stage vs Full-Bleed Mobile View */
+    body.stage-desktop-frame {
+      background-color: #E5E5E0;
+      background-image: linear-gradient(to right, rgba(17, 17, 17, 0.04) 1px, transparent 1px),
+                        linear-gradient(to bottom, rgba(17, 17, 17, 0.04) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+    body.stage-desktop-frame #deviceStage {
+      min-height: 100vh;
+      padding: 24px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+    }
+    body.stage-desktop-frame #mobileDeviceShell {
+      width: 100%;
+      max-width: 430px;
+      height: min(860px, calc(100vh - 76px));
+      min-height: 640px;
+      border: 2px solid #111111;
+      background-color: #F7F7F7;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+    body.stage-full-bleed #deviceStage {
+      min-height: 100vh;
+      padding: 0;
+      display: block;
+    }
+    body.stage-full-bleed #mobileDeviceShell {
+      width: 100%;
+      max-width: 100%;
+      min-height: 100vh;
+      height: 100vh;
+      border: none;
+      background-color: #F7F7F7;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Swipeable card wrapper */
+    .swipe-track-wrap {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid #111111;
+      background-color: #FFFFFF;
+    }
+    .swipe-action-bg {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 14px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      pointer-events: none;
+    }
+    .swipe-card-surface {
+      position: relative;
+      z-index: 2;
+      background-color: #FFFFFF;
+      transition: transform 160ms ease-out;
+      touch-action: pan-y;
+    }
+    .swipe-card-surface.is-dragging {
+      transition: none;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F7F7F7;
+      border-left: 1px solid #E2E2E2;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #BDBDBD;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #111111;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-[#111111] selection:text-white stage-desktop-frame">
+  <div id="deviceStage">
+    <!-- Desktop Stage Toolbar (hidden in full-bleed if desired, always accessible on desktop) -->
+    <div id="desktopStageBar" class="w-full max-w-[430px] mb-2.5 flex items-center justify-between gap-2 bg-[#FFFFFF] border border-[#111111] px-3 py-2 text-xs">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="px-1.5 py-0.5 bg-[#111111] text-[#FFFFFF] text-[10px] font-bold uppercase tracking-widest shrink-0">MOBILE UI</span>
+        <span class="font-semibold text-[#111111] truncate">iOS / Android Shell (390–430px)</span>
+      </div>
+      <div class="flex items-center border border-[#111111] shrink-0">
+        <button
+          id="modeFrameBtn"
+          type="button"
+          class="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider bg-[#111111] text-[#FFFFFF] cursor-pointer"
+        >
+          Mobile Frame
+        </button>
+        <button
+          id="modeFullBtn"
+          type="button"
+          class="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider bg-[#FFFFFF] text-[#111111] hover:bg-[#F7F7F7] cursor-pointer"
+        >
+          Full-Bleed
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile App Device Shell -->
+    <div id="mobileDeviceShell" role="application" aria-label="Financial and Administrative Friction Solvers Mobile App">
+      <!-- Simulated Mobile Status Bar -->
+      <div id="mobileStatusBar" class="bg-[#111111] text-[#FFFFFF] px-4 py-1.5 flex items-center justify-between text-[11px] font-semibold tabular-nums shrink-0 select-none">
+        <div class="flex items-center gap-2">
+          <span id="statusClock">15:00</span>
+          <span class="text-[10px] uppercase tracking-widest text-[#CCCCCC]">FAS MOBILE</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="inline-block w-2 h-2 bg-[#0A6E3D]"></span>
+          <span class="text-[10px] uppercase tracking-wider">LOCAL SYNC</span>
+          <span class="px-1.5 py-0.2 border border-[#FFFFFF] text-[10px] font-bold">100%</span>
+        </div>
+      </div>
+
+      <!-- Top Mobile App Bar -->
+      <header class="bg-[#FFFFFF] border-b border-[#111111] px-3.5 py-2.5 shrink-0 z-20">
+        <div class="flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <span class="px-1.5 py-0.5 bg-[#111111] text-[#FFFFFF] text-[10px] font-bold uppercase tracking-widest shrink-0">03</span>
+              <h1 id="mobileHeaderTitle" class="text-sm font-bold tracking-tight text-[#111111] truncate">
+                Split-Bill Settler
+              </h1>
+            </div>
+            <p id="mobileHeaderSubtitle" class="text-[11px] text-[#555555] truncate mt-0.5">
+              Swipe cards left/right or tap to act
+            </p>
+          </div>
+
+          <div class="flex items-center gap-1.5 shrink-0">
+            <select
+              id="suiteCurrencySelect"
+              aria-label="Currency"
+              class="px-2 py-1.5 bg-[#F7F7F7] border border-[#111111] text-[11px] font-bold text-[#111111] outline-none cursor-pointer"
+            >
+              <option value="INR" selected>₹ INR</option>
+              <option value="USD">$ USD</option>
+              <option value="EUR">€ EUR</option>
+              <option value="GBP">£ GBP</option>
+            </select>
+
+            <button
+              id="openSheetPrimaryBtn"
+              type="button"
+              class="px-2.5 py-1.5 bg-[#111111] hover:bg-[#2B2B2B] text-[#FFFFFF] text-[11px] font-bold uppercase tracking-wider cursor-pointer"
+            >
+              + New
+            </button>
+
+            <button
+              id="toggleUtilityDrawerBtn"
+              type="button"
+              aria-expanded="false"
+              class="px-2 py-1.5 bg-[#FFFFFF] hover:bg-[#F7F7F7] text-[#111111] border border-[#111111] text-[11px] font-bold uppercase tracking-wider cursor-pointer"
+            >
+              More
+            </button>
+          </div>
+        </div>
+
+        <!-- Collapsible Utility Actions Strip (Export / Import / Reset Demo) -->
+        <div id="utilityDrawerStrip" class="hidden mt-2.5 pt-2.5 border-t border-[#111111] grid grid-cols-3 gap-1.5">
+          <button
+            id="exportJsonBtn"
+            type="button"
+            class="px-2 py-1.5 bg-[#F7F7F7] hover:bg-[#E2E2E2] text-[#111111] border border-[#111111] text-[10px] font-bold uppercase tracking-wider cursor-pointer"
+          >
+            Export JSON
+          </button>
+          <label
+            for="importJsonInput"
+            class="px-2 py-1.5 bg-[#F7F7F7] hover:bg-[#E2E2E2] text-[#111111] border border-[#111111] text-[10px] font-bold uppercase tracking-wider text-center cursor-pointer"
+          >
+            Import JSON
+          </label>
+          <input id="importJsonInput" type="file" accept="application/json,.json" class="hidden" />
+          <button
+            id="resetDemoBtn"
+            type="button"
+            class="px-2 py-1.5 bg-[#FFFFFF] hover:bg-[#B42318] hover:text-[#FFFFFF] text-[#B42318] border border-[#B42318] text-[10px] font-bold uppercase tracking-wider cursor-pointer"
+          >
+            Reset Demo
+          </button>
+        </div>
+      </header>
+
+      <!-- Toast Notification Banner inside Shell -->
+      <div id="toastBanner" class="px-3.5 pt-2.5 hidden shrink-0 z-20">
+        <div id="toastInner" class="flex items-center justify-between gap-2 px-3 py-2 text-xs font-semibold border">
+          <span id="toastMessage" class="leading-snug"></span>
+          <button id="toastCloseBtn" type="button" class="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 border border-current shrink-0 cursor-pointer">
+            OK
+          </button>
+        </div>
+      </div>
+
+      <!-- Scrollable Mobile Viewport Body -->
+      <main id="mobileScrollBody" class="flex-1 overflow-y-auto px-3.5 py-3.5 space-y-4">
+        <!-- ===================================================================== -->
+        <!-- TAB 1: SPLIT-BILL & SHARED EXPENSE SETTLER                            -->
+        <!-- ===================================================================== -->
+        <section id="panel-split" aria-label="Split-Bill and Shared Expense Settler" class="space-y-4">
+          <!-- Compact 2x2 Mobile KPI Grid -->
+          <div id="splitSummaryStrip" class="grid grid-cols-2 border-t border-l border-[#111111] bg-[#FFFFFF]"></div>
+
+          <!-- Group Members Strip & Quick Add -->
+          <div class="bg-[#FFFFFF] border border-[#111111] p-3.5 space-y-3">
+            <div class="flex items-center justify-between gap-2 pb-2 border-b border-[#E2E2E2]">
+              <div>
+                <span class="text-[10px] font-bold uppercase tracking-widest text-[#666666]">Participants</span>
+                <h2 class="text-sm font-bold text-[#111111]">Group Members</h2>
+              </div>
+              <span id="memberCountLabel" class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 bg-[#F7F7F7] border border-[#111111] tabular-nums">
+                0 members
+              </span>
+            </div>
+
+            <form id="addMemberForm" class="flex gap-1.5">
+              <input
+                id="newMemberName"
+                type="text"
+                placeholder="Member name..."
+                class="flex-1 min-w-0 px-3 py-2 bg-[#F7F7F7] focus:bg-[#FFFFFF] border border-[#111111] text-xs sm:text-sm text-[#111111] outline-none"
+              />
+              <button
+                type="submit"
+                class="px-3.5 py-2 bg-[#111111] hover:bg-[#2B2B2B] text-[#FFFFFF] text-[11px] font-bold uppercase tracking-wider shrink-0 cursor-pointer"
+              >
+                + Add
+              </button>
+            </form>
+
+            <div id="membersList" class="space-y-1.5"></div>
+          </div>
+
+          <!-- Minimized Net Settlements (Primary Mobile Action View) -->
+          <div class="bg-[#FFFFFF] border border-[#111111] p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between gap-2 pb-2 border-b border-[#E2E2E2]">
+              <div>
+                <span class="text-[10px] font-bold uppercase tracking-widest text-[#666666]">Payout Plan</span>
+                <h2 class="text-sm font-bold text-[#111111]">Minimized Settlements</h2>
+              </div>
+              <span id="transferCountBadge" class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 bg-[#F7F7F7] border border-[#111111] tabular-nums">
+                0 transfers
+              </span>
+            </div>
+            <div id="settlementsList" class="space-y-1.5"></div>
+          </div>
+
+          <!-- Per-Person Share vs Paid -->
+          <div class="bg-[#FFFFFF] border border-[#111111] p-3.5 space-y-2.5">
+            <div class="pb-2 border-b border-[#E2E2E2]">
+              <span class="text-[10px] font-bold uppercase tracking-widest text-[#666666]">Breakdown</span>
+              <h2 class="text-sm font-bold text-[#111111]">Per-Person Balances</h2>
+            </div>
+            <div id="memberBalancesList" class="space-y-1.5"></div>
+          </div>
+
+          <!-- Logged Group Expenses (Swipe Left = Delete, Swipe Right = Edit) -->
+          <div class="bg-[#FFFFFF] border border-[#111111] p-3.5 space-y-3">
+            <div class="flex items-center justify-between gap-2 pb-2 border-b border-[#E2E2E2]">
+              <div>
+                <span class="text-[10px] font-bold uppercase tracking-widest text-[#666666]">Itemized Bills</span>
+                <h2 class="text-sm font-bold text-[#111111]">Logged Expenses</h2>
+              </div>
+              <span id="expensesCountLabel" class="text-[10px] font-bold uppercase tracking-wider text-[#555555] tabular-nums">
+                0 bills
+              </span>
+            </div>
+            <div id="expensesList" class="space-y-2.5"></div>
+          </div>
+
+          <!-- Copyable Plain-Text Group Summary -->
+          <div class="bg-[#FFFFFF] border border-[#111111] p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between gap-2 pb-2 border-b border-[#E2E2E2]">
+              <div>
+                <span class="text-[10px] font-bold uppercase tracking-widest text-[#666666]">Chat Ready</span>
+                <h2 class="text-sm font-bold text-[#111111]">Group Summary</h2>
+              </div>
+              <button
+                id="copyGroupSummaryBtn"
+                type="button"
+                class="px-3 py-1.5 bg-[#111111] hover:bg-[#2B2B2B] text-[#FFFFFF] text-[10px] font-bold uppercase tracking-wider cursor-pointer shrink-0"
+              >
+                Copy Text
+              </button>
+            </div>
+            <textarea
+              id="groupChatSummaryText"
+              rows="9"
+              readonly
+              class="w-full p-2.5 bg-[#F7F7F7] border border-[#111111] text-[11px] font-mono text-[#111111] leading-relaxed outline-none resize-y"
+            ></textarea>
+          </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- TAB 2: WARRANTY, RECEIPT & SERVICE-INTERVAL VAULT                     -->
+        <!-- ===================================================================== -->
+        <section id="panel-vault" aria-label="Warranty, Receipt and Service-Interval Vault" class="hidden space-y-4">
+          <div id="vaultSummaryStrip" class="grid grid-cols-2 border-t border-l border-[#111111] bg-[#FFFFFF]"></div>
+
+          <!-- Filter & Search -->
+          <div class="bg-[#FFFFFF] border border-[#111111] p-3 space-y-2.5">
+            <input
+              id="vaultSearchInput"
+              type="search"
+              placeholder="Search item, vendor, serial ID..."
+              class="w-full px-3 py-2 bg-[#F7F7F7] focus:bg-[#FFFFFF] border border-[#111111] text-xs text-[#111111] outline-none"
+            />
+            <div id="vaultFilterPills" class="flex items-center flex-wrap gap-1">
+              <button data-vault-filter="All" type="button" class="vault-filter-btn px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider border cursor-pointer">All</button>
+              <button data-vault-filter="Active" type="button" class="vault-filter-btn px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider border cursor-pointer">Active</button>
+              <button data-vault-filter="Warranty Expiring Soon" type="button" class="vault-filter-btn px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider border cursor-pointer">Expiring (&le;30d)</button>
+              <button data-vault-filter="Service Due Soon / Overdue" type="button" class="vault-filter-btn px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider border cursor-pointer">Service Due</button>
+              <button data-vault-filter="Expired" type="button" class="vault-filter-btn px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider border cursor-pointer">Expired</button>
+            </div>
+          </div>
+
+          <!-- Vault Items List (Swipe Left = Delete, Swipe Right = Mark Service Done) -->
+          <div id="vaultItemsList" class="space-y-2.5"></div>
+          <div id="vaultEmptyState" class="hidden bg-[#FFFFFF] border border-[#111111] p-7 text-center space-y-1.5">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-[#111111]">No Matching Vault Items</h3>
+            <p class="text-[11px] text-[#555555]">Tap "+ New" above to log a warranty receipt or service interval.</p>
+          </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- TAB 3: REFUND, CLAIM & REIMBURSEMENT TRACKER                         -->
+        <!-- ===================================================================== -->
+        <section id="panel-claims" aria-label="Refund, Claim and Reimbursement Tracker" class="hidden space-y-4">
+          <div id="claimsSummaryStrip" class="grid grid-cols-2 border-t border-l border-[#111111] bg-[#FFFFFF]"></div>
+
+          <!-- Filter & Search -->
+          <div class="bg-[#FFFFFF] border border-[#111111] p-3 space-y-2.5">
+            <input
+              id="claimsSearchInput"
+              type="search"
+              placeholder="Search claim, source, reference ID..."
+              class="w-full px-3 py-2 bg-[#F7F7F7] focus:bg-[#FFFFFF] border border-[#111111] text-xs text-[#111111] outline-none"
+            />
+            <div id="claimsFilterPills" class="flex items-center flex-wrap gap-1">
+              <button data-claim-filter="All" type="button" class="claim-filter-btn px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider border cursor-pointer">All</button>
+              <button data-claim-filter="Follow-Up / Overdue" type="button" class="claim-filter-btn px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider border cursor-pointer">Follow-Up</button>
+              <button data-claim-filter="Pending" type="button" class="claim-filter-btn px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider border cursor-pointer">Pending</button>
+              <button data-claim-filter="Partially Settled" type="button" class="claim-filter-btn px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider border cursor-pointer">Partial</button>
+              <button data-claim-filter="Settled" type="button" class="claim-filter-btn px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider border cursor-pointer">Settled</button>
+            </div>
+          </div>
+
+          <!-- Claims List (Swipe Left = Delete, Swipe Right = Mark Settled) -->
+          <div id="claimsList" class="space-y-2.5"></div>
+          <div id="claimsEmptyState" class="hidden bg-[#FFFFFF] border border-[#111111] p-7 text-center space-y-1.5">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-[#111111]">No Matching Claims</h3>
+            <p class="text-[11px] text-[#555555]">Tap "+ New" above to log a refund, deposit, or expense claim.</p>
+          </div>
+        </section>
+      </main>
+
+      <!-- Mobile Bottom Sheet Backdrop & Drawer -->
+      <div id="mobileSheetBackdrop" class="hidden absolute inset-0 z-40 bg-[#111111]/60 flex flex-col justify-end">
+        <div
+          id="mobileSheetPanel"
+          role="dialog"
+          aria-modal="true"
+          class="bg-[#FFFFFF] border-t-2 border-[#111111] max-h-[88%] flex flex-col overflow-hidden"
+        >
+          <!-- Sheet Grab Header -->
+          <div class="px-4 py-2.5 bg-[#F7F7F7] border-b border-[#111111] flex items-center justify-between gap-2 shrink-0">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-4 h-1 bg-[#111111] shrink-0"></span>
+              <h2 id="sheetTitle" class="text-xs font-bold uppercase tracking-wider text-[#111111] truncate">
+                Add Item
+              </h2>
+            </div>
+            <button
+              id="closeMobileSheetBtn"
+              type="button"
+              class="px-2.5 py-1 bg-[#FFFFFF] hover:bg-[#111111] hover:text-[#FFFFFF] text-[#111111] border border-[#111111] text-[10px] font-bold uppercase tracking-wider cursor-pointer"
+            >
+              Close
+            </button>
+          </div>
+
+          <!-- Sheet Body Forms (Switched per active tab) -->
+          <div class="p-4 overflow-y-auto space-y-4">
+            <!-- Sheet Form 1: Group Expense -->
+            <form id="expenseForm" class="hidden space-y-3">
+              <input type="hidden" id="editingExpenseId" value="" />
+
+              <div>
+                <label for="expenseTitle" class="block text-[10px] font-bold uppercase tracking-wider text-[#333333] mb-1">
+                  Expense / Bill Title *
+                </label>
+                <input
+                  id="expenseTitle"
+                  type="text"
+                  required
+                  placeholder="e.g., Coastal Dinner, Cab & Toll"
+                  class="w-full px-3 py-2 bg-[#F7F7F7] focus:bg-[#FFFFFF] border border-[#111111] text-xs text-[#111111] outline-none"
+                />
+              </div>
+
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label for="expenseDate" class="block text-[10px] font-bold uppercase tracking-wider text-[#333333] mb-1">
+                    Date
+                  </label>
+                  <input
+                    id="expenseDate"
+                    type="date"
+                    required
+                    class="w-full px-2.5 py-2 bg-[#F7F7F7] focus:bg-[#FFFFFF] border border-[#111111] text-xs text-[#111111] tabular-nums outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label for="expensePayer" class="block text-[10px] font-bold uppercase tracking-wider text-[#333333] mb-1">
+                    Paid By
+                  </label>
+                  <select
+                    id="expensePayer"
+                    class="w-full px-2.5 py-2 bg-[#F7F7F7] focus:bg-[#FFFFFF] border border-[#111111] text-xs text-[#111111] outline-none"
+                  ></select>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label for="expenseSharedCharges" class="block text-[10px] font-bold uppercase tracking-wider text-[#333333] mb-1">
+                    Shared Tax / Tip / Fee
+                  </label>
+                  <input
+                    id="expenseSharedCharges"
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    placeholder="0.00"
+                    class="w-full px-2.5 py-2 bg-[#F7F7F7] focus:bg-[#FFFFFF] border border-[#111111] text-xs text-[#111111] tabular-nums outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label for="expenseSharedSplitMode" class="block text-[10px] font-bold uppercase tracking-wider text-[#333333] mb-1">
+                    Shared Split Mode
+                  </label>
+                  <select
+                    id="expenseSharedSplitMode"
+                    class="w-full px-2.5 py-2 bg-[#F7F7F7] focus:bg-[#FFFFFF] border border-[#111111] text-xs text-[#111111] outline-none"
+                  >
+                    <option value="proportional" selected>Proportional</option>
+                    <option value="even">Even split</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="bg-[#F7F7F7] border border-[#111111] p-2.5 space-y-2">
+                <div class="flex items-center justify-between gap-2 pb-1.5 border-b border-[#D4D4D4]">
+                  <span class="text-[10px] font-bold uppercase tracking-wider text-[#111111]">Line Items</span>
+                  <button
+                    id="addLineItemRowBtn"
+                    type="button"
+                    class="px-2 py-1 bg-[#FFFFFF] hover:bg-[#111111] hover:text-[#FFFFFF] text-[#111111] border border-[#111111] text-[10px] font-bold uppercase tracking-wider cursor-pointer"
+                  >
+                    + Row
+                  </button>
+                </div>
+                <div id="lineItemsContainer" class="space-y-2"></div>
+              </div>
+
+              <div class="pt-2 border-t border-[#E2E2E2] space-y-2.5">
+                <div id="expenseDraftTotalPreview" class="text-xs font-bold tabular-nums text-[#111111]">
+                  Items: ₹0 + Shared: ₹0 = Total: ₹0
+                </div>
+                <div class="flex gap-2">
+                  <button
+                    id="cancelExpenseEditBtn"
+                    type="button"
+                    class="hidden px-3 py-2 bg-[#F7F7F7] text-[#111111] border border-[#111111] text-[11px] font-bold uppercase tracking-wider cursor-pointer"
+                  >
+                    Reset Edit
+                  </button>
+                  <button
+                    type="submit"
+                    class="flex-1 py-2.5 bg-[#111111] hover:bg-[#2B2B2B] text-[#FFFFFF] text-xs font-bold uppercase tracking-wider cursor-pointer"
+                  >
+                    Save Expense
+                  </button>
+                </div>
+              </div>
+            </form>
+
+            <!-- Sheet Form 2: Vault Item -->
+            <form id="vaultForm" class="hidden space-y-3">
+              <input type="hidden" id="editingVaultId" value="" />
+
+              <div>
+                <label for="vaultItemName" class="block text-[10px] font-bold uppercase tracking-wider text-[#333333] mb-1">
+                  Item Name *
+                </label>
+                <input
+                  id="vaultItemName"
+                  type="text"
+                  required
+                  placeholder="e.g., Split AC, RO Purifier, Headphones"
+                  class="w-full px-3 py-2 bg-[#F7F7F7] focus:bg-[#FFFFFF] border border-[#111111] text-xs text-[#111111] outline-none"
+                />
+              </div>
+
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label for="vaultCategory" class="block text-[10px] font-bold uppercase tracking-wider text-[#333333] mb-1">
+                    Category
+                  </label>
+                  <select
+                    id="vaultCategory"
+                    class="w-full px-2.5 py-2 bg-[#F7F7F7] focus:bg-[#FFFFFF] border border-[#111111] text-xs text-[#111111] outline-none"
+                  >
+                    <option value="Electronics & Tech">Electronics &amp; Tech</option>
+                    <option value="Home Appliances">Home Appliances</option>
+                    <option value="Filters & Maintenance">Filters &amp; Maintenance</option>
+                    <option value="Vehicle & Gear">Vehicle &amp; Gear</option>
+                    <option value="Furniture & Home">Furniture &amp; Home</option>
+                    <option value="Other">Other</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label for="vaultPurchasePrice" class="block text-[10px] font-bold uppercase tracking-wider text-[#333333] mb-1">
+                    Price (Optional)
+                  </label>
+                  <input
+                    id="vaultPurchasePrice"
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    placeholder="0.00"
+                    class="w-full px-2.5 py-2 bg-[#F7F7F7] focus:bg-[#FFFFFF] border border-[#111111] text-xs text-[#111111] tabular-nums outline-none"
+                  />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label for="vaultVendor" class="block text-[10px] font-bold uppercase tracking-wider text-[#333333] mb-1">
+                    Vendor / Store
+                  </label>
+                  <input
+                    id="vaultVendor"
+                    type="text"
+                    placeholder="Store or dealer"
+                    class="w-full px-2.5 py-2 bg-[#F7F7F7] focus:bg-[#FFFFFF] border border-[#111111] text-xs text-[#111111] outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label for="vaultSerialRef" class="block text-[10px] font-bold uppercase tracking-wider text-[#333333] mb-1">
+                    Serial / Invoice ID
+                  </label>
+                  <input
+                    id="vaultSerialRef"
+                    type="text"
+                    placeholder="INV / SN"
+                    class="w-full px-2.5 py-2 bg-[#F7F7F7] focus:bg-[#FFFFFF] border border-[#111111] text-xs font-mono text-[#111111] outline-none"
+                  />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label for="vaultPurchaseDate" class="block text-[10px] font-bold uppercase tracking-wider text-[#333333] mb-1">
+                    Purchase Date *
+                  </label>
+                  <input
+                    id="vaultPurchaseDate"
+                    type="date"
+                    required
+                    class="w-full px-2.5 py-2 bg-[#F7F7F7] focus:bg-[#FFFFFF] border border-[#111111] text-xs text-[#111111] tabular-nums outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label for="vaultWarrantyExpiry" class="block text-[10px] font-bold uppercase tracking-wider text-[#333333] mb-1">
+                    Warranty Expiry *
+                  </label>
+                  <input
+                    id="vaultWarrantyExpiry"
+                    type="date"
+                    required
+                    class="w-full px-2.5 py-2 bg-[#F7F7F7] focus:bg-[#FFFFFF] border border-[#111111] text-xs text-[#111111] tabular-nums outline-none"
+                  />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label for="vaultServiceType" class="block text-[10px] font-bold uppercase tracking-wider text-[#333333] mb-1">
+                    Service Task
+                  </label>
+                  <input
+                    id="vaultServiceType"
+                    type="text"
+                    placeholder="e.g., Filter swap"
+                    class="w-full px-2.5 py-2 bg-[#F7F7F7] focus:bg-[#FFFFFF] border border-[#111111] text-xs text-[#111111] outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label for="vaultIntervalValue" class="block text-[10px] font-bold uppercase tracking-wider text-[#333333] mb-1">
+                    Interval (0 = None)
+                  </label>
+                  <div class="flex">
+                    <input
+                      id="vaultIntervalValue"
+                      type="number"
+                      min="0"
+                      step="1"
+                      value="6"
+                      class="w-14 px-2 py-2 bg-[#F7F7F7] focus:bg-[#FFFFFF] border border-[#111111] text-xs text-[#111111] tabular-nums outline-none"
+                    />
+                    <select
+                      id="vaultIntervalUnit"
+                      class="flex-1 px-2 py-2 bg-[#F7F7F7] focus:bg-[#FFFFFF] border-t border-r border-b border-[#111111] text-xs text-[#111111] outline-none"
+                    >
+                      <option value="months" selected>Months</option>
+                      <option value="days">Days</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label for="vaultLastServicedDate" class="block text-[10px] font-bold uppercase tracking-wider text-[#333333] mb-1">
+                    Last Serviced
+                  </label>
+                  <input
+                    id="vaultLastServicedDate"
+                    type="date"
+                    class="w-full px-2.5 py-2 bg-[#F7F7F7] focus:bg-[#FFFFFF] border border-[#111111] text-xs text-[#111111] tabular-nums outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label for="vaultNotes" class="block text-[10px] font-bold uppercase tracking-wider text-[#333333] mb-1">
+                    Notes / Receipt Info
+                  </label>
+                  <input
+                    id="vaultNotes"
+                    type="text"
+                    placeholder="Drive link or box note"
+                    class="w-full px-2.5 py-2 bg-[#F7F7F7] focus:bg-[#FFFFFF] border border-[#111111] text-xs text-[#111111] outline-none"
+                  />
+                </div>
+              </div>
+
+              <div class="pt-2 border-t border-[#E2E2E2] flex gap-2">
+                <button
+                  id="cancelVaultEditBtn"
+                  type="button"
+                  class="hidden px-3 py-2 bg-[#F7F7F7] text-[#111111] border border-[#111111] text-[11px] font-bold uppercase tracking-wider cursor-pointer"
+                >
+                  Reset Edit
+                </button>
+                <button
+                  type="submit"
+                  class="flex-1 py-2.5 bg-[#111111] hover:bg-[#2B2B2B] text-[#FFFFFF] text-xs font-bold uppercase tracking-wider cursor-pointer"
+                >
+                  Save to Vault
+                </button>
+              </div>
+            </form>
+
+            <!-- Sheet Form 3: Claim / Refund -->
+            <form id="claimForm" class="hidden space-y-3">
+              <input type="hidden" id="editingClaimId" value="" />
+
+              <div>
+                <label for="claimTitle" class="block text-[10px] font-bold uppercase tracking-wider text-[#333333] mb-1">
+                  Claim / Refund Title *
+                </label>
+                <input
+                  id="claimTitle"
+                  type="text"
+                  required
+                  placeholder="e.g., Cancelled Booking Refund"
+                  class="w-full px-3 py-2 bg-[#F7F7F7] focus:bg-[#FFFFFF] border border-[#111111] text-xs text-[#111111] outline-none"
+                />
+              </div>
+
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label for="claimSourceRef" class="block text-[10px] font-bold uppercase tracking-wider text-[#333333] mb-1">
+                    Source / Ref ID
+                  </label>
+                  <input
+                    id="claimSourceRef"
+                    type="text"
+                    placeholder="TXN / EXP ID"
+                    class="w-full px-2.5 py-2 bg-[#F7F7F7] focus:bg-[#FFFFFF] border border-[#111111] text-xs font-mono text-[#111111] outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label for="claimType" class="block text-[10px] font-bold uppercase tracking-wider text-[#333333] mb-1">
+                    Type
+                  </label>
+                  <select
+                    id="claimType"
+                    class="w-full px-2.5 py-2 bg-[#F7F7F7] focus:bg-[#FFFFFF] border border-[#111111] text-xs text-[#111111] outline-none"
+                  >
+                    <option value="Refund">Order / Booking Refund</option>
+                    <option value="Reimbursement">Expense Reimbursement</option>
+                    <option value="Insurance Claim">Insurance Claim</option>
+                    <option value="Deposit">Security / Advance Deposit</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label for="claimTotalAmount" class="block text-[10px] font-bold uppercase tracking-wider text-[#333333] mb-1">
+                    Total Claimed *
+                  </label>
+                  <input
+                    id="claimTotalAmount"
+                    type="number"
+                    step="0.01"
+                    min="0.01"
+                    required
+                    placeholder="0.00"
+                    class="w-full px-2.5 py-2 bg-[#F7F7F7] focus:bg-[#FFFFFF] border border-[#111111] text-xs text-[#111111] tabular-nums outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label for="claimRecoveredAmount" class="block text-[10px] font-bold uppercase tracking-wider text-[#333333] mb-1">
+                    Recovered So Far
+                  </label>
+                  <input
+                    id="claimRecoveredAmount"
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    value="0"
+                    class="w-full px-2.5 py-2 bg-[#F7F7F7] focus:bg-[#FFFFFF] border border-[#111111] text-xs text-[#111111] tabular-nums outline-none"
+                  />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-3 gap-2">
+                <div>
+                  <label for="claimSubmittedDate" class="block text-[10px] font-bold uppercase tracking-wider text-[#333333] mb-1">
+                    Submitted *
+                  </label>
+                  <input
+                    id="claimSubmittedDate"
+                    type="date"
+                    required
+                    class="w-full px-2 py-2 bg-[#F7F7F7] focus:bg-[#FFFFFF] border border-[#111111] text-[11px] text-[#111111] tabular-nums outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label for="claimTurnaroundDays" class="block text-[10px] font-bold uppercase tracking-wider text-[#333333] mb-1">
+                    Days
+                  </label>
+                  <input
+                    id="claimTurnaroundDays"
+                    type="number"
+                    min="1"
+                    max="365"
+                    value="7"
+                    class="w-full px-2 py-2 bg-[#F7F7F7] focus:bg-[#FFFFFF] border border-[#111111] text-xs text-[#111111] tabular-nums outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label for="claimStatus" class="block text-[10px] font-bold uppercase tracking-wider text-[#333333] mb-1">
+                    Status
+                  </label>
+                  <select
+                    id="claimStatus"
+                    class="w-full px-2 py-2 bg-[#F7F7F7] focus:bg-[#FFFFFF] border border-[#111111] text-[11px] text-[#111111] outline-none"
+                  >
+                    <option value="Pending" selected>Pending</option>
+                    <option value="Follow-Up Due">Follow-Up Due</option>
+                    <option value="Partially Settled">Partial</option>
+                    <option value="Settled">Settled</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label for="claimChecklistText" class="block text-[10px] font-bold uppercase tracking-wider text-[#333333] mb-1">
+                  Follow-Up Steps (One Per Line)
+                </label>
+                <textarea
+                  id="claimChecklistText"
+                  rows="2"
+                  placeholder="Check statement&#10;Follow up with reference ID"
+                  class="w-full px-3 py-2 bg-[#F7F7F7] focus:bg-[#FFFFFF] border border-[#111111] text-xs text-[#111111] outline-none resize-y"
+                ></textarea>
+              </div>
+
+              <div>
+                <label for="claimNotes" class="block text-[10px] font-bold uppercase tracking-wider text-[#333333] mb-1">
+                  Case Notes
+                </label>
+                <input
+                  id="claimNotes"
+                  type="text"
+                  placeholder="Ticket ID or support reply note"
+                  class="w-full px-3 py-2 bg-[#F7F7F7] focus:bg-[#FFFFFF] border border-[#111111] text-xs text-[#111111] outline-none"
+                />
+              </div>
+
+              <div class="pt-2 border-t border-[#E2E2E2] space-y-2.5">
+                <p id="claimExpectedDatePreview" class="text-[11px] font-semibold text-[#333333] tabular-nums"></p>
+                <div class="flex gap-2">
+                  <button
+                    id="cancelClaimEditBtn"
+                    type="button"
+                    class="hidden px-3 py-2 bg-[#F7F7F7] text-[#111111] border border-[#111111] text-[11px] font-bold uppercase tracking-wider cursor-pointer"
+                  >
+                    Reset Edit
+                  </button>
+                  <button
+                    type="submit"
+                    class="flex-1 py-2.5 bg-[#111111] hover:bg-[#2B2B2B] text-[#FFFFFF] text-xs font-bold uppercase tracking-wider cursor-pointer"
+                  >
+                    Save Claim
+                  </button>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mobile Bottom Navigation Bar -->
+      <nav aria-label="Primary Mobile Navigation" class="bg-[#FFFFFF] border-t-2 border-[#111111] grid grid-cols-3 divide-x divide-[#111111] shrink-0 z-20">
+        <button
+          type="button"
+          data-tab="split"
+          class="module-tab py-2.5 px-2 flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold uppercase tracking-wider transition cursor-pointer"
+        >
+          <div class="flex items-center gap-1">
+            <span>01 SPLIT</span>
+            <span id="badgeSplitCount" class="px-1.5 py-0.2 text-[10px] tabular-nums border">0</span>
+          </div>
+          <span class="text-[9px] font-semibold tracking-normal opacity-80">Group Bills</span>
+        </button>
+
+        <button
+          type="button"
+          data-tab="vault"
+          class="module-tab py-2.5 px-2 flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold uppercase tracking-wider transition cursor-pointer"
+        >
+          <div class="flex items-center gap-1">
+            <span>02 VAULT</span>
+            <span id="badgeVaultCount" class="px-1.5 py-0.2 text-[10px] tabular-nums border">0</span>
+          </div>
+          <span class="text-[9px] font-semibold tracking-normal opacity-80">Warranty &amp; Care</span>
+        </button>
+
+        <button
+          type="button"
+          data-tab="claims"
+          class="module-tab py-2.5 px-2 flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold uppercase tracking-wider transition cursor-pointer"
+        >
+          <div class="flex items-center gap-1">
+            <span>03 CLAIMS</span>
+            <span id="badgeClaimsCount" class="px-1.5 py-0.2 text-[10px] tabular-nums border">0</span>
+          </div>
+          <span class="text-[9px] font-semibold tracking-normal opacity-80">Refunds &amp; Dues</span>
+        </button>
+      </nav>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * Financial & Administrative Friction Solvers — Mobile App Shell
+     * Includes desktop Mobile Frame vs. Full-Bleed toggle, bottom nav, bottom sheets,
+     * swipe/tap card actions, localStorage persistence, and all 3 solvers.
+     */
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'financial_friction_solvers_mobile_v1';
+      const MS_PER_DAY = 86400000;
+
+      const CURRENCY_SYMBOLS = {
+        INR: '₹',
+        USD: '$',
+        EUR: '€',
+        GBP: '£'
+      };
+
+      const TAB_META = {
+        split: {
+          title: 'Split-Bill Settler',
+          subtitle: 'Swipe right = Edit · Swipe left = Delete',
+          sheetAddTitle: 'Add Group Expense'
+        },
+        vault: {
+          title: 'Warranty & Service Vault',
+          subtitle: 'Swipe right = Service Done · Swipe left = Delete',
+          sheetAddTitle: 'Log Vault Item'
+        },
+        claims: {
+          title: 'Refund & Claim Tracker',
+          subtitle: 'Swipe right = Mark Settled · Swipe left = Delete',
+          sheetAddTitle: 'Log Refund or Claim'
+        }
+      };
+
+      let state = {
+        activeTab: 'split',
+        currency: 'INR',
+        desktopFrameMode: 'frame', // 'frame' | 'full'
+        split: {
+          members: [],
+          expenses: []
+        },
+        vault: [],
+        claims: []
+      };
+
+      let vaultFilter = 'All';
+      let vaultSearch = '';
+      let claimFilter = 'All';
+      let claimSearch = '';
+      let toastTimer = null;
+      let draftLineItems = [];
+
+      const dom = {
+        modeFrameBtn: document.getElementById('modeFrameBtn'),
+        modeFullBtn: document.getElementById('modeFullBtn'),
+        statusClock: document.getElementById('statusClock'),
+        mobileHeaderTitle: document.getElementById('mobileHeaderTitle'),
+        mobileHeaderSubtitle: document.getElementById('mobileHeaderSubtitle'),
+        suiteCurrencySelect: document.getElementById('suiteCurrencySelect'),
+        openSheetPrimaryBtn: document.getElementById('openSheetPrimaryBtn'),
+        toggleUtilityDrawerBtn: document.getElementById('toggleUtilityDrawerBtn'),
+        utilityDrawerStrip: document.getElementById('utilityDrawerStrip'),
+        resetDemoBtn: document.getElementById('resetDemoBtn'),
+        exportJsonBtn: document.getElementById('exportJsonBtn'),
+        importJsonInput: document.getElementById('importJsonInput'),
+        moduleTabs: Array.from(document.querySelectorAll('.module-tab')),
+        badgeSplitCount: document.getElementById('badgeSplitCount'),
+        badgeVaultCount: document.getElementById('badgeVaultCount'),
+        badgeClaimsCount: document.getElementById('badgeClaimsCount'),
+        panelSplit: document.getElementById('panel-split'),
+        panelVault: document.getElementById('panel-vault'),
+        panelClaims: document.getElementById('panel-claims'),
+        mobileScrollBody: document.getElementById('mobileScrollBody'),
+        toastBanner: document.getElementById('toastBanner'),
+        toastInner: document.getElementById('toastInner'),
+        toastMessage: document.getElementById('toastMessage'),
+        toastCloseBtn: document.getElementById('toastCloseBtn'),
+
+        // Sheet DOM
+        mobileSheetBackdrop: document.getElementById('mobileSheetBackdrop'),
+        closeMobileSheetBtn: document.getElementById('closeMobileSheetBtn'),
+        sheetTitle: document.getElementById('sheetTitle'),
+
+        // Split DOM
+        splitSummaryStrip: document.getElementById('splitSummaryStrip'),
+        addMemberForm: document.getElementById('addMemberForm'),
+        newMemberName: document.getElementById('newMemberName'),
+        memberCountLabel: document.getElementById('memberCountLabel'),
+        membersList: document.getElementById('membersList'),
+        expenseForm: document.getElementById('expenseForm'),
+        cancelExpenseEditBtn: document.getElementById('cancelExpenseEditBtn'),
+        editingExpenseId: document.getElementById('editingExpenseId'),
+        expenseTitle: document.getElementById('expenseTitle'),
+        expenseDate: document.getElementById('expenseDate'),
+        expensePayer: document.getElementById('expensePayer'),
+        expenseSharedCharges: document.getElementById('expenseSharedCharges'),
+        expenseSharedSplitMode: document.getElementById('expenseSharedSplitMode'),
+        addLineItemRowBtn: document.getElementById('addLineItemRowBtn'),
+        lineItemsContainer: document.getElementById('lineItemsContainer'),
+        expenseDraftTotalPreview: document.getElementById('expenseDraftTotalPreview'),
+        expensesCountLabel: document.getElementById('expensesCountLabel'),
+        expensesList: document.getElementById('expensesList'),
+        settlementsList: document.getElementById('settlementsList'),
+        transferCountBadge: document.getElementById('transferCountBadge'),
+        memberBalancesList: document.getElementById('memberBalancesList'),
+        groupChatSummaryText: document.getElementById('groupChatSummaryText'),
+        copyGroupSummaryBtn: document.getElementById('copyGroupSummaryBtn'),
+
+        // Vault DOM
+        vaultSummaryStrip: document.getElementById('vaultSummaryStrip'),
+        vaultForm: document.getElementById('vaultForm'),
+        cancelVaultEditBtn: document.getElementById('cancelVaultEditBtn'),
+        editingVaultId: document.getElementById('editingVaultId'),
+        vaultItemName: document.getElementById('vaultItemName'),
+        vaultCategory: document.getElementById('vaultCategory'),
+        vaultPurchasePrice: document.getElementById('vaultPurchasePrice'),
+        vaultVendor: document.getElementById('vaultVendor'),
+        vaultSerialRef: document.getElementById('vaultSerialRef'),
+        vaultPurchaseDate: document.getElementById('vaultPurchaseDate'),
+        vaultWarrantyExpiry: document.getElementById('vaultWarrantyExpiry'),
+        vaultServiceType: document.getElementById('vaultServiceType'),
+        vaultIntervalValue: document.getElementById('vaultIntervalValue'),
+        vaultIntervalUnit: document.getElementById('vaultIntervalUnit'),
+        vaultLastServicedDate: document.getElementById('vaultLastServicedDate'),
+        vaultNotes: document.getElementById('vaultNotes'),
+        vaultFilterBtns: Array.from(document.querySelectorAll('.vault-filter-btn')),
+        vaultSearchInput: document.getElementById('vaultSearchInput'),
+        vaultItemsList: document.getElementById('vaultItemsList'),
+        vaultEmptyState: document.getElementById('vaultEmptyState'),
+
+        // Claims DOM
+        claimsSummaryStrip: document.getElementById('claimsSummaryStrip'),
+        claimForm: document.getElementById('claimForm'),
+        cancelClaimEditBtn: document.getElementById('cancelClaimEditBtn'),
+        editingClaimId: document.getElementById('editingClaimId'),
+        claimTitle: document.getElementById('claimTitle'),
+        claimSourceRef: document.getElementById('claimSourceRef'),
+        claimType: document.getElementById('claimType'),
+        claimTotalAmount: document.getElementById('claimTotalAmount'),
+        claimRecoveredAmount: document.getElementById('claimRecoveredAmount'),
+        claimSubmittedDate: document.getElementById('claimSubmittedDate'),
+        claimTurnaroundDays: document.getElementById('claimTurnaroundDays'),
+        claimStatus: document.getElementById('claimStatus'),
+        claimChecklistText: document.getElementById('claimChecklistText'),
+        claimNotes: document.getElementById('claimNotes'),
+        claimExpectedDatePreview: document.getElementById('claimExpectedDatePreview'),
+        claimFilterBtns: Array.from(document.querySelectorAll('.claim-filter-btn')),
+        claimsSearchInput: document.getElementById('claimsSearchInput'),
+        claimsList: document.getElementById('claimsList'),
+        claimsEmptyState: document.getElementById('claimsEmptyState')
+      };
+
+      // =====================================================================
+      // DATE, MONEY & UTILITY HELPERS
+      // =====================================================================
+
+      function getTodayMidnight() {
+        const now = new Date();
+        return new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      }
+
+      function parseLocalDate(dateStr) {
+        if (!dateStr || typeof dateStr !== 'string') return getTodayMidnight();
+        const parts = dateStr.split('-').map(Number);
+        if (parts.length !== 3 || parts.some(Number.isNaN)) return getTodayMidnight();
+        return new Date(parts[0], parts[1] - 1, parts[2]);
+      }
+
+      function toIsoDate(dateObj) {
+        const y = dateObj.getFullYear();
+        const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+        const d = String(dateObj.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+
+      function addDaysToIso(dateStr, days) {
+        const base = parseLocalDate(dateStr);
+        return new Date(base.getFullYear(), base.getMonth(), base.getDate() + Number(days || 0));
+      }
+
+      function addIntervalToIso(dateStr, value, unit) {
+        const base = parseLocalDate(dateStr);
+        const amount = Math.max(0, Number(value) || 0);
+        if (unit === 'months') {
+          return new Date(base.getFullYear(), base.getMonth() + amount, base.getDate());
+        }
+        return new Date(base.getFullYear(), base.getMonth(), base.getDate() + amount);
+      }
+
+      function daysFromToday(dateObj) {
+        const today = getTodayMidnight();
+        const target = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate());
+        return Math.round((target.getTime() - today.getTime()) / MS_PER_DAY);
+      }
+
+      function formatDateDisplay(dateObj) {
+        try {
+          return dateObj.toLocaleDateString('en-US', {
+            month: 'short',
+            day: 'numeric',
+            year: 'numeric'
+          });
+        } catch (_e) {
+          return toIsoDate(dateObj);
+        }
+      }
+
+      function formatMoney(amount, currencyCode = state.currency) {
+        const num = Number(amount) || 0;
+        const symbol = CURRENCY_SYMBOLS[currencyCode] || '₹';
+        const hasDecimals = Math.abs(num % 1) > 0.001;
+        const formatted = Math.abs(num).toLocaleString('en-IN', {
+          minimumFractionDigits: hasDecimals ? 2 : 0,
+          maximumFractionDigits: 2
+        });
+        return `${num < 0 ? '-' : ''}${symbol}${formatted}`;
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function uid(prefix = 'id') {
+        return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+      }
+
+      function updateStatusClock() {
+        if (!dom.statusClock) return;
+        const now = new Date();
+        const hh = String(now.getHours()).padStart(2, '0');
+        const mm = String(now.getMinutes()).padStart(2, '0');
+        dom.statusClock.textContent = `${hh}:${mm}`;
+      }
+
+      function showToast(message, type = 'info') {
+        if (!dom.toastBanner || !dom.toastInner || !dom.toastMessage) return;
+        clearTimeout(toastTimer);
+        const styles = {
+          success: 'bg-[#FFFFFF] text-[#0A6E3D] border-[#0A6E3D]',
+          warn: 'bg-[#FFFFFF] text-[#8A5300] border-[#8A5300]',
+          error: 'bg-[#FFFFFF] text-[#B42318] border-[#B42318]',
+          info: 'bg-[#FFFFFF] text-[#111111] border-[#111111]'
+        };
+        dom.toastInner.className = `flex items-center justify-between gap-2 px-3 py-2 text-xs font-semibold border ${styles[type] || styles.info}`;
+        dom.toastMessage.textContent = message;
+        dom.toastBanner.classList.remove('hidden');
+        toastTimer = setTimeout(() => {
+          dom.toastBanner.classList.add('hidden');
+        }, 3400);
+      }
+
+      function copyPlainText(text, successMsg = 'Copied to clipboard.') {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          const ok = document.execCommand('copy');
+          document.body.removeChild(ta);
+          if (ok) {
+            showToast(successMsg, 'success');
+          } else {
+            showToast('Unable to copy automatically in this browser.', 'warn');
+          }
+        } catch (_err) {
+          showToast('Unable to copy automatically in this browser.', 'warn');
+        }
+      }
+
+      // =====================================================================
+      // MOBILE VIEWPORT STAGE & BOTTOM SHEET CONTROLS
+      // =====================================================================
+
+      function applyViewportMode() {
+        const isFull = state.desktopFrameMode === 'full';
+        document.body.classList.toggle('stage-desktop-frame', !isFull);
+        document.body.classList.toggle('stage-full-bleed', isFull);
+
+        if (dom.modeFrameBtn && dom.modeFullBtn) {
+          dom.modeFrameBtn.className = !isFull
+            ? 'px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider bg-[#111111] text-[#FFFFFF] cursor-pointer'
+            : 'px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider bg-[#FFFFFF] text-[#111111] hover:bg-[#F7F7F7] cursor-pointer';
+          dom.modeFullBtn.className = isFull
+            ? 'px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider bg-[#111111] text-[#FFFFFF] cursor-pointer'
+            : 'px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider bg-[#FFFFFF] text-[#111111] hover:bg-[#F7F7F7] cursor-pointer';
+        }
+      }
+
+      function openBottomSheet(customTitle = null) {
+        const meta = TAB_META[state.activeTab] || TAB_META.split;
+        dom.sheetTitle.textContent = customTitle || meta.sheetAddTitle;
+        dom.expenseForm.classList.toggle('hidden', state.activeTab !== 'split');
+        dom.vaultForm.classList.toggle('hidden', state.activeTab !== 'vault');
+        dom.claimForm.classList.toggle('hidden', state.activeTab !== 'claims');
+        dom.mobileSheetBackdrop.classList.remove('hidden');
+      }
+
+      function closeBottomSheet() {
+        dom.mobileSheetBackdrop.classList.add('hidden');
+      }
+
+      /**
+       * Attaches touch & pointer swipe gesture support to `.swipe-card-surface` elements.
+       * Swipe right (> 68px) -> triggers `onSwipeRight(id)`
+       * Swipe left  (< -68px) -> triggers `onSwipeLeft(id)`
+       */
+      function bindSwipeGestures(containerEl, { onSwipeRight, onSwipeLeft }) {
+        const surfaces = containerEl.querySelectorAll('.swipe-card-surface');
+        surfaces.forEach((surface) => {
+          let startX = 0;
+          let currentX = 0;
+          let tracking = false;
+
+          const finishSwipe = () => {
+            if (!tracking) return;
+            tracking = false;
+            surface.classList.remove('is-dragging');
+            const deltaX = currentX - startX;
+            const id = surface.dataset.swipeId;
+            surface.style.transform = '';
+            currentX = 0;
+            if (deltaX > 68 && typeof onSwipeRight === 'function') {
+              onSwipeRight(id);
+            } else if (deltaX < -68 && typeof onSwipeLeft === 'function') {
+              onSwipeLeft(id);
+            }
+          };
+
+          surface.addEventListener(
+            'touchstart',
+            (e) => {
+              if (!e.touches || e.touches.length !== 1) return;
+              if (e.target.closest('button, input, label, select, textarea')) return;
+              startX = e.touches[0].clientX;
+              currentX = startX;
+              tracking = true;
+              surface.classList.add('is-dragging');
+            },
+            { passive: true }
+          );
+
+          surface.addEventListener(
+            'touchmove',
+            (e) => {
+              if (!tracking || !e.touches || e.touches.length !== 1) return;
+              currentX = e.touches[0].clientX;
+              const dx = Math.max(-110, Math.min(110, currentX - startX));
+              surface.style.transform = `translateX(${dx}px)`;
+            },
+            { passive: true }
+          );
+
+          surface.addEventListener('touchend', finishSwipe);
+          surface.addEventListener('touchcancel', finishSwipe);
+        });
+      }
+
+      // =====================================================================
+      // DEMO DATA & PERSISTENCE
+      // =====================================================================
+
+      function createDemoData() {
+        const todayIso = toIsoDate(getTodayMidnight());
+        const m1 = { id: 'm-aarav', name: 'Aarav' };
+        const m2 = { id: 'm-diya', name: 'Diya' };
+        const m3 = { id: 'm-kabir', name: 'Kabir' };
+        const m4 = { id: 'm-ananya', name: 'Ananya' };
+
+        return {
+          activeTab: 'split',
+          currency: 'INR',
+          desktopFrameMode: 'frame',
+          split: {
+            members: [m1, m2, m3, m4],
+            expenses: [
+              {
+                id: 'exp-1',
+                title: 'Coastal Dinner & Shared Starters',
+                date: toIsoDate(addDaysToIso(todayIso, -2)),
+                paidBy: m1.id,
+                sharedCharges: 420,
+                sharedSplitMode: 'proportional',
+                items: [
+                  { id: 'li-1', label: 'Shared Breads & Beverages', amount: 1200, participantIds: [m1.id, m2.id, m3.id, m4.id] },
+                  { id: 'li-2', label: 'Seafood Mains (Aarav & Kabir)', amount: 1400, participantIds: [m1.id, m3.id] },
+                  { id: 'li-3', label: 'Vegetarian Mains & Dessert (Diya & Ananya)', amount: 900, participantIds: [m2.id, m4.id] }
+                ]
+              },
+              {
+                id: 'exp-2',
+                title: 'Airport Cab & Highway Tolls',
+                date: toIsoDate(addDaysToIso(todayIso, -1)),
+                paidBy: m2.id,
+                sharedCharges: 150,
+                sharedSplitMode: 'even',
+                items: [
+                  { id: 'li-4', label: 'Group SUV Transfer', amount: 1850, participantIds: [m1.id, m2.id, m3.id, m4.id] }
+                ]
+              }
+            ]
+          },
+          vault: [
+            {
+              id: 'v-1',
+              itemName: 'RO + UV Water Purifier',
+              category: 'Filters & Maintenance',
+              purchasePrice: 14990,
+              vendor: 'AquaPure Direct',
+              serialRef: 'SN-RO-5519',
+              purchaseDate: toIsoDate(addDaysToIso(todayIso, -175)),
+              warrantyExpiry: toIsoDate(addDaysToIso(todayIso, 190)),
+              serviceType: 'Sediment & Carbon Filter Replacement',
+              intervalValue: 6,
+              intervalUnit: 'months',
+              lastServicedDate: toIsoDate(addDaysToIso(todayIso, -175)),
+              notes: 'Keep inlet pressure between 15-25 PSI during service.'
+            },
+            {
+              id: 'v-2',
+              itemName: 'Wireless ANC Studio Headphones',
+              category: 'Electronics & Tech',
+              purchasePrice: 8999,
+              vendor: 'Croma Online',
+              serialRef: 'INV-CR-90211',
+              purchaseDate: toIsoDate(addDaysToIso(todayIso, -352)),
+              warrantyExpiry: toIsoDate(addDaysToIso(todayIso, 13)),
+              serviceType: 'Ear Cushion Check',
+              intervalValue: 0,
+              intervalUnit: 'months',
+              lastServicedDate: '',
+              notes: '1-year warranty expiring within 30 days.'
+            },
+            {
+              id: 'v-3',
+              itemName: '1.5 Ton Inverter Split AC',
+              category: 'Home Appliances',
+              purchasePrice: 36500,
+              vendor: 'Reliance Digital',
+              serialRef: 'AC-INV-3308',
+              purchaseDate: toIsoDate(addDaysToIso(todayIso, -420)),
+              warrantyExpiry: toIsoDate(addDaysToIso(todayIso, 305)),
+              serviceType: 'Coil Jet Wash & Inspection',
+              intervalValue: 90,
+              intervalUnit: 'days',
+              lastServicedDate: toIsoDate(addDaysToIso(todayIso, -96)),
+              notes: 'Quarterly service due/overdue for seasonal peak.'
+            }
+          ],
+          claims: [
+            {
+              id: 'c-1',
+              title: 'Cancelled Booking Refund',
+              sourceRef: 'TXN-448210',
+              type: 'Refund',
+              totalAmount: 3450,
+              recoveredAmount: 0,
+              submittedDate: toIsoDate(addDaysToIso(todayIso, -9)),
+              turnaroundDays: 7,
+              status: 'Follow-Up Due',
+              checklist: [
+                { id: 'chk-1', text: 'Check bank/UPI statement for refund reference', done: true },
+                { id: 'chk-2', text: 'Send follow-up with ticket/transaction ID', done: false },
+                { id: 'chk-3', text: 'Confirm full credit posted', done: false }
+              ],
+              notes: 'Past 7-day standard turnaround window.'
+            },
+            {
+              id: 'c-2',
+              title: 'Client Onsite Travel Reimbursement',
+              sourceRef: 'EXP-109',
+              type: 'Reimbursement',
+              totalAmount: 6200,
+              recoveredAmount: 2500,
+              submittedDate: toIsoDate(addDaysToIso(todayIso, -4)),
+              turnaroundDays: 14,
+              status: 'Partially Settled',
+              checklist: [
+                { id: 'chk-4', text: 'Submit itemized receipts', done: true },
+                { id: 'chk-5', text: 'Record partial credit received', done: true },
+                { id: 'chk-6', text: 'Follow up on remaining balance', done: false }
+              ],
+              notes: 'Partial amount credited; balance pending next batch.'
+            },
+            {
+              id: 'c-3',
+              title: 'Apartment Utility Meter Deposit',
+              sourceRef: 'DEP-18',
+              type: 'Deposit',
+              totalAmount: 5000,
+              recoveredAmount: 5000,
+              submittedDate: toIsoDate(addDaysToIso(todayIso, -20)),
+              turnaroundDays: 10,
+              status: 'Settled',
+              checklist: [
+                { id: 'chk-7', text: 'Final meter sign-off completed', done: true },
+                { id: 'chk-8', text: 'Full deposit received', done: true }
+              ],
+              notes: 'Settled in full.'
+            }
+          ]
+        };
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          console.error('Storage write error:', err);
+          showToast('Unable to save changes to browser storage.', 'error');
+        }
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) {
+            state = createDemoData();
+            saveState();
+            return;
+          }
+          const parsed = JSON.parse(raw);
+          const demo = createDemoData();
+          if (!parsed || typeof parsed !== 'object') {
+            state = demo;
+            return;
+          }
+          state = {
+            activeTab: ['split', 'vault', 'claims'].includes(parsed.activeTab) ? parsed.activeTab : 'split',
+            currency: CURRENCY_SYMBOLS[parsed.currency] ? parsed.currency : 'INR',
+            desktopFrameMode: parsed.desktopFrameMode === 'full' ? 'full' : 'frame',
+            split: {
+              members: Array.isArray(parsed.split?.members) && parsed.split.members.length > 0
+                ? parsed.split.members
+                : demo.split.members,
+              expenses: Array.isArray(parsed.split?.expenses) ? parsed.split.expenses : []
+            },
+            vault: Array.isArray(parsed.vault) ? parsed.vault : [],
+            claims: Array.isArray(parsed.claims) ? parsed.claims : []
+          };
+        } catch (err) {
+          console.error('Storage read error:', err);
+          state = createDemoData();
+          showToast('Loaded default demo data due to storage error.', 'warn');
+        }
+      }
+
+      // =====================================================================
+      // TAB NAVIGATION & CHROME SYNC
+      // =====================================================================
+
+      function setActiveTab(tabName) {
+        if (!['split', 'vault', 'claims'].includes(tabName)) return;
+        state.activeTab = tabName;
+        saveState();
+        closeBottomSheet();
+        if (dom.mobileScrollBody) dom.mobileScrollBody.scrollTop = 0;
+        syncTabVisuals();
+        renderAll();
+      }
+
+      function syncTabVisuals() {
+        const meta = TAB_META[state.activeTab] || TAB_META.split;
+        if (dom.mobileHeaderTitle) dom.mobileHeaderTitle.textContent = meta.title;
+        if (dom.mobileHeaderSubtitle) dom.mobileHeaderSubtitle.textContent = meta.subtitle;
+
+        dom.panelSplit.classList.toggle('hidden', state.activeTab !== 'split');
+        dom.panelVault.classList.toggle('hidden', state.activeTab !== 'vault');
+        dom.panelClaims.classList.toggle('hidden', state.activeTab !== 'claims');
+
+        dom.moduleTabs.forEach((btn) => {
+          const active = btn.dataset.tab === state.activeTab;
+          const badge = btn.querySelector('span > span:last-child');
+          if (active) {
+            btn.className =
+              'module-tab py-2.5 px-2 flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold uppercase tracking-wider bg-[#111111] text-[#FFFFFF] transition cursor-pointer';
+            if (badge) {
+              badge.className = 'px-1.5 py-0.2 text-[10px] tabular-nums bg-[#FFFFFF] text-[#111111] border border-[#FFFFFF]';
+            }
+          } else {
+            btn.className =
+              'module-tab py-2.5 px-2 flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold uppercase tracking-wider bg-[#FFFFFF] hover:bg-[#F7F7F7] text-[#111111] transition cursor-pointer';
+            if (badge) {
+              badge.className = 'px-1.5 py-0.2 text-[10px] tabular-nums bg-[#F7F7F7] text-[#111111] border border-[#111111]';
+            }
+          }
+        });
+
+        dom.badgeSplitCount.textContent = String(state.split.expenses.length);
+        dom.badgeVaultCount.textContent = String(state.vault.length);
+        dom.badgeClaimsCount.textContent = String(state.claims.length);
+      }
+
+      // =====================================================================
+      // MODULE 1: SPLIT-BILL & SHARED EXPENSE SETTLER
+      // =====================================================================
+
+      function getMemberName(memberId) {
+        const m = state.split.members.find((x) => x.id === memberId);
+        return m ? m.name : 'Unknown';
+      }
+
+      function initDraftLineItems(items = null) {
+        if (Array.isArray(items) && items.length > 0) {
+          draftLineItems = items.map((li) => ({
+            id: li.id || uid('li'),
+            label: li.label || '',
+            amount: Number(li.amount) || 0,
+            participantIds: Array.isArray(li.participantIds) && li.participantIds.length > 0
+              ? li.participantIds.filter((pid) => state.split.members.some((m) => m.id === pid))
+              : state.split.members.map((m) => m.id)
+          }));
+        } else {
+          draftLineItems = [
+            {
+              id: uid('li'),
+              label: '',
+              amount: 0,
+              participantIds: state.split.members.map((m) => m.id)
+            }
+          ];
+        }
+        renderLineItemEditorRows();
+      }
+
+      function renderLineItemEditorRows() {
+        const members = state.split.members;
+        if (members.length === 0) {
+          dom.lineItemsContainer.innerHTML =
+            '<p class="text-xs font-semibold text-[#B42318]">Add a member first to assign line items.</p>';
+          updateExpenseDraftPreview();
+          return;
+        }
+
+        dom.lineItemsContainer.innerHTML = draftLineItems
+          .map((row, idx) => {
+            const checkboxes = members
+              .map((m) => {
+                const checked = row.participantIds.includes(m.id);
+                return `
+                  <label class="inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-semibold border cursor-pointer ${
+                    checked
+                      ? 'bg-[#111111] text-[#FFFFFF] border-[#111111]'
+                      : 'bg-[#FFFFFF] text-[#111111] border-[#CCCCCC]'
+                  }">
+                    <input
+                      type="checkbox"
+                      data-li-idx="${idx}"
+                      data-member-id="${escapeHtml(m.id)}"
+                      class="li-participant-chk sr-only"
+                      ${checked ? 'checked' : ''}
+                    />
+                    <span>${escapeHtml(m.name)}</span>
+                  </label>
+                `;
+              })
+              .join('');
+
+            return `
+              <div class="bg-[#FFFFFF] border border-[#111111] p-2.5 space-y-2">
+                <div class="flex gap-1.5">
+                  <input
+                    type="text"
+                    data-li-idx="${idx}"
+                    data-field="label"
+                    value="${escapeHtml(row.label)}"
+                    placeholder="Item label..."
+                    class="li-input flex-1 min-w-0 px-2.5 py-1.5 bg-[#F7F7F7] focus:bg-[#FFFFFF] border border-[#111111] text-xs text-[#111111] outline-none"
+                  />
+                  <input
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    data-li-idx="${idx}"
+                    data-field="amount"
+                    value="${row.amount || ''}"
+                    placeholder="Amt"
+                    class="li-input w-24 px-2 py-1.5 bg-[#F7F7F7] focus:bg-[#FFFFFF] border border-[#111111] text-xs text-[#111111] tabular-nums outline-none"
+                  />
+                  ${
+                    draftLineItems.length > 1
+                      ? `<button
+                          type="button"
+                          data-remove-li="${idx}"
+                          class="remove-li-btn px-2 py-1.5 bg-[#FFFFFF] hover:bg-[#B42318] hover:text-[#FFFFFF] text-[#B42318] border border-[#B42318] text-[10px] font-bold uppercase cursor-pointer shrink-0"
+                        >
+                          X
+                        </button>`
+                      : ''
+                  }
+                </div>
+                <div class="flex items-center flex-wrap gap-1">
+                  <span class="text-[10px] font-bold uppercase tracking-wider text-[#555555] mr-0.5">Split:</span>
+                  ${checkboxes}
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+
+        updateExpenseDraftPreview();
+      }
+
+      function updateExpenseDraftPreview() {
+        const itemsSum = draftLineItems.reduce((acc, li) => acc + (Number(li.amount) || 0), 0);
+        const shared = Number(dom.expenseSharedCharges.value) || 0;
+        const grand = itemsSum + shared;
+        dom.expenseDraftTotalPreview.textContent = `Items: ${formatMoney(itemsSum)} + Shared: ${formatMoney(shared)} = Total: ${formatMoney(grand)}`;
+      }
+
+      function computeGroupSettlements() {
+        const members = state.split.members;
+        const statsById = {};
+        members.forEach((m) => {
+          statsById[m.id] = {
+            id: m.id,
+            name: m.name,
+            itemsShare: 0,
+            sharedChargeShare: 0,
+            totalShare: 0,
+            totalPaid: 0,
+            netBalance: 0
+          };
+        });
+
+        let totalGroupSpend = 0;
+
+        state.split.expenses.forEach((exp) => {
+          const validItems = Array.isArray(exp.items) ? exp.items : [];
+          const sharedCharges = Math.max(0, Number(exp.sharedCharges) || 0);
+          const itemSubtotalsByMember = {};
+          const itemParticipantsSet = new Set();
+          let itemsTotal = 0;
+
+          validItems.forEach((li) => {
+            const amt = Math.max(0, Number(li.amount) || 0);
+            const targets = (Array.isArray(li.participantIds) ? li.participantIds : []).filter(
+              (pid) => Boolean(statsById[pid])
+            );
+            const activeTargets = targets.length > 0 ? targets : members.map((m) => m.id);
+            if (activeTargets.length === 0 || amt <= 0) return;
+
+            itemsTotal += amt;
+            const perPerson = amt / activeTargets.length;
+            activeTargets.forEach((pid) => {
+              itemSubtotalsByMember[pid] = (itemSubtotalsByMember[pid] || 0) + perPerson;
+              itemParticipantsSet.add(pid);
+            });
+          });
+
+          const expTotal = itemsTotal + sharedCharges;
+          totalGroupSpend += expTotal;
+
+          if (exp.paidBy && statsById[exp.paidBy]) {
+            statsById[exp.paidBy].totalPaid += expTotal;
+          }
+
+          const sharedRecipients =
+            itemParticipantsSet.size > 0 ? Array.from(itemParticipantsSet) : members.map((m) => m.id);
+
+          if (sharedCharges > 0 && sharedRecipients.length > 0) {
+            if (exp.sharedSplitMode === 'even') {
+              const eachShared = sharedCharges / sharedRecipients.length;
+              sharedRecipients.forEach((pid) => {
+                statsById[pid].sharedChargeShare += eachShared;
+              });
+            } else {
+              const weightedSum = sharedRecipients.reduce(
+                (acc, pid) => acc + (itemSubtotalsByMember[pid] || 0),
+                0
+              );
+              if (weightedSum > 0) {
+                sharedRecipients.forEach((pid) => {
+                  const weight = (itemSubtotalsByMember[pid] || 0) / weightedSum;
+                  statsById[pid].sharedChargeShare += sharedCharges * weight;
+                });
+              } else {
+                const eachShared = sharedCharges / sharedRecipients.length;
+                sharedRecipients.forEach((pid) => {
+                  statsById[pid].sharedChargeShare += eachShared;
+                });
+              }
+            }
+          }
+
+          members.forEach((m) => {
+            statsById[m.id].itemsShare += itemSubtotalsByMember[m.id] || 0;
+          });
+        });
+
+        const memberRows = members.map((m) => {
+          const row = statsById[m.id];
+          row.totalShare = row.itemsShare + row.sharedChargeShare;
+          row.netBalance = row.totalPaid - row.totalShare;
+          return row;
+        });
+
+        const creditors = [];
+        const debtors = [];
+        memberRows.forEach((r) => {
+          const cents = Math.round(r.netBalance * 100);
+          if (cents > 1) {
+            creditors.push({ id: r.id, name: r.name, amount: cents / 100 });
+          } else if (cents < -1) {
+            debtors.push({ id: r.id, name: r.name, amount: Math.abs(cents) / 100 });
+          }
+        });
+
+        creditors.sort((a, b) => b.amount - a.amount);
+        debtors.sort((a, b) => b.amount - a.amount);
+
+        const transfers = [];
+        let cIdx = 0;
+        let dIdx = 0;
+        while (cIdx < creditors.length && dIdx < debtors.length) {
+          const cred = creditors[cIdx];
+          const debt = debtors[dIdx];
+          const settleAmt = Math.min(cred.amount, debt.amount);
+          const roundedAmt = Math.round(settleAmt * 100) / 100;
+          if (roundedAmt > 0) {
+            transfers.push({
+              fromId: debt.id,
+              fromName: debt.name,
+              toId: cred.id,
+              toName: cred.name,
+              amount: roundedAmt
+            });
+          }
+          cred.amount = Math.round((cred.amount - settleAmt) * 100) / 100;
+          debt.amount = Math.round((debt.amount - settleAmt) * 100) / 100;
+          if (cred.amount <= 0.005) cIdx++;
+          if (debt.amount <= 0.005) dIdx++;
+        }
+
+        return { totalGroupSpend, memberRows, transfers };
+      }
+
+      function buildPlainTextGroupSummary(settlementData) {
+        const lines = [];
+        lines.push(`GROUP SETTLEMENT (${formatDateDisplay(getTodayMidnight())})`);
+        lines.push(`Total: ${formatMoney(settlementData.totalGroupSpend)} · People: ${state.split.members.length}`);
+        lines.push('------------------------------');
+
+        if (state.split.expenses.length > 0) {
+          lines.push('EXPENSES:');
+          state.split.expenses.forEach((exp) => {
+            const itemsSum = (exp.items || []).reduce((s, li) => s + (Number(li.amount) || 0), 0);
+            const shared = Number(exp.sharedCharges) || 0;
+            lines.push(`- ${exp.title}: ${formatMoney(itemsSum + shared)} (paid by ${getMemberName(exp.paidBy)})`);
+          });
+          lines.push('');
+        }
+
+        lines.push('BALANCES:');
+        settlementData.memberRows.forEach((r) => {
+          const diff = r.netBalance;
+          const status =
+            Math.abs(diff) < 0.02
+              ? 'settled'
+              : diff > 0
+                ? `gets back ${formatMoney(diff)}`
+                : `owes ${formatMoney(Math.abs(diff))}`;
+          lines.push(`- ${r.name}: share ${formatMoney(r.totalShare)} | paid ${formatMoney(r.totalPaid)} -> ${status}`);
+        });
+        lines.push('');
+
+        lines.push('PAYOUTS:');
+        if (settlementData.transfers.length === 0) {
+          lines.push('- All settled.');
+        } else {
+          settlementData.transfers.forEach((t) => {
+            lines.push(`- ${t.fromName} -> ${t.toName}: ${formatMoney(t.amount)}`);
+          });
+        }
+
+        return lines.join('\n');
+      }
+
+      function startEditingExpense(expId) {
+        const exp = state.split.expenses.find((x) => x.id === expId);
+        if (!exp) return;
+        dom.editingExpenseId.value = exp.id;
+        dom.expenseTitle.value = exp.title;
+        dom.expenseDate.value = exp.date;
+        dom.expensePayer.value = exp.paidBy;
+        dom.expenseSharedCharges.value = String(exp.sharedCharges || 0);
+        dom.expenseSharedSplitMode.value = exp.sharedSplitMode || 'proportional';
+        dom.cancelExpenseEditBtn.classList.remove('hidden');
+        initDraftLineItems(exp.items);
+        openBottomSheet(`Edit: ${exp.title}`);
+      }
+
+      function deleteExpenseById(id) {
+        state.split.expenses = state.split.expenses.filter((x) => x.id !== id);
+        if (dom.editingExpenseId.value === id) resetExpenseForm();
+        saveState();
+        syncTabVisuals();
+        renderSplitModule();
+        showToast('Deleted expense.', 'info');
+      }
+
+      function renderSplitModule() {
+        const s = computeGroupSettlements();
+        const avgPerPerson =
+          state.split.members.length > 0 ? s.totalGroupSpend / state.split.members.length : 0;
+        const unsettledVolume = s.transfers.reduce((acc, t) => acc + t.amount, 0);
+
+        dom.splitSummaryStrip.innerHTML = `
+          <div class="border-r border-b border-[#111111] p-3 bg-[#FFFFFF]">
+            <span class="text-[9px] font-bold uppercase tracking-widest text-[#666666]">Group Spend</span>
+            <div class="mt-0.5 text-lg font-bold tabular-nums text-[#111111]">${escapeHtml(formatMoney(s.totalGroupSpend))}</div>
+            <span class="text-[10px] text-[#555555] tabular-nums">${state.split.expenses.length} bill(s)</span>
+          </div>
+
+          <div class="border-r border-b border-[#111111] p-3 bg-[#FFFFFF]">
+            <span class="text-[9px] font-bold uppercase tracking-widest text-[#666666]">Avg / Member</span>
+            <div class="mt-0.5 text-lg font-bold tabular-nums text-[#111111]">${escapeHtml(formatMoney(avgPerPerson))}</div>
+            <span class="text-[10px] text-[#555555] tabular-nums">${state.split.members.length} members</span>
+          </div>
+
+          <div class="border-r border-b border-[#111111] p-3 bg-[#FFFFFF]">
+            <span class="text-[9px] font-bold uppercase tracking-widest text-[#666666]">Transfers</span>
+            <div class="mt-0.5 text-lg font-bold tabular-nums text-[#111111]">${s.transfers.length}</div>
+            <span class="text-[10px] text-[#555555]">Net payouts</span>
+          </div>
+
+          <div class="border-r border-b border-[#111111] p-3 bg-[#FFFFFF]">
+            <span class="text-[9px] font-bold uppercase tracking-widest text-[#666666]">Unsettled</span>
+            <div class="mt-0.5 text-lg font-bold tabular-nums text-[#8A5300]">${escapeHtml(formatMoney(unsettledVolume))}</div>
+            <span class="text-[10px] text-[#555555]">Remaining due</span>
+          </div>
+        `;
+
+        const prevPayer = dom.expensePayer.value;
+        dom.expensePayer.innerHTML = state.split.members
+          .map((m) => `<option value="${escapeHtml(m.id)}">${escapeHtml(m.name)}</option>`)
+          .join('');
+        if (prevPayer && state.split.members.some((m) => m.id === prevPayer)) {
+          dom.expensePayer.value = prevPayer;
+        }
+
+        dom.memberCountLabel.textContent = `${state.split.members.length} ${state.split.members.length === 1 ? 'member' : 'members'}`;
+        dom.membersList.innerHTML = state.split.members
+          .map(
+            (m) => `
+              <div class="flex items-center gap-1.5 bg-[#F7F7F7] border border-[#111111] px-2 py-1">
+                <input
+                  type="text"
+                  data-rename-member-id="${escapeHtml(m.id)}"
+                  value="${escapeHtml(m.name)}"
+                  aria-label="Rename ${escapeHtml(m.name)}"
+                  class="member-rename-input flex-1 min-w-0 bg-[#FFFFFF] px-2 py-1 border border-[#CCCCCC] focus:border-[#111111] text-xs font-semibold text-[#111111] outline-none"
+                />
+                <button
+                  type="button"
+                  data-remove-member-id="${escapeHtml(m.id)}"
+                  class="remove-member-btn px-2 py-1 bg-[#FFFFFF] hover:bg-[#B42318] hover:text-[#FFFFFF] text-[#B42318] border border-[#B42318] text-[10px] font-bold uppercase cursor-pointer shrink-0"
+                >
+                  Del
+                </button>
+              </div>
+            `
+          )
+          .join('');
+
+        dom.expensesCountLabel.textContent = `${state.split.expenses.length} ${state.split.expenses.length === 1 ? 'bill' : 'bills'}`;
+        if (state.split.expenses.length === 0) {
+          dom.expensesList.innerHTML =
+            '<div class="p-4 text-center text-xs text-[#555555] bg-[#F7F7F7] border border-[#111111]">No group expenses logged yet. Tap "+ New" to add one.</div>';
+        } else {
+          dom.expensesList.innerHTML = state.split.expenses
+            .map((exp) => {
+              const items = Array.isArray(exp.items) ? exp.items : [];
+              const itemsSum = items.reduce((acc, li) => acc + (Number(li.amount) || 0), 0);
+              const shared = Number(exp.sharedCharges) || 0;
+              const total = itemsSum + shared;
+
+              const liHtml = items
+                .map((li) => {
+                  const pNames = (li.participantIds || [])
+                    .map((pid) => getMemberName(pid))
+                    .filter(Boolean);
+                  return `
+                    <li class="flex items-center justify-between gap-2 text-[11px] text-[#333333] py-0.5 border-b border-dotted border-[#D4D4D4] last:border-b-0">
+                      <span class="truncate">${escapeHtml(li.label || 'Line item')} <span class="text-[#666666]">(${escapeHtml(pNames.join(', ') || 'All')})</span></span>
+                      <span class="font-bold tabular-nums text-[#111111] shrink-0">${escapeHtml(formatMoney(li.amount))}</span>
+                    </li>
+                  `;
+                })
+                .join('');
+
+              return `
+                <div class="swipe-track-wrap">
+                  <div class="swipe-action-bg bg-[#F7F7F7]">
+                    <span class="text-[#111111]">EDIT &rarr;</span>
+                    <span class="text-[#B42318]">&larr; DELETE</span>
+                  </div>
+                  <article data-swipe-id="${escapeHtml(exp.id)}" class="swipe-card-surface p-3 space-y-2">
+                    <div class="flex items-start justify-between gap-2 pb-1.5 border-b border-[#E2E2E2]">
+                      <div class="min-w-0">
+                        <h3 class="text-xs sm:text-sm font-bold text-[#111111] truncate">${escapeHtml(exp.title)}</h3>
+                        <p class="text-[10px] text-[#555555] tabular-nums">
+                          ${escapeHtml(formatDateDisplay(parseLocalDate(exp.date)))} · Paid by <strong class="text-[#111111]">${escapeHtml(getMemberName(exp.paidBy))}</strong>
+                        </p>
+                      </div>
+                      <div class="text-right shrink-0">
+                        <div class="text-xs sm:text-sm font-bold tabular-nums text-[#111111]">${escapeHtml(formatMoney(total))}</div>
+                        ${
+                          shared > 0
+                            ? `<div class="text-[10px] text-[#555555] tabular-nums">+${escapeHtml(formatMoney(shared))} shared</div>`
+                            : ''
+                        }
+                      </div>
+                    </div>
+                    <ul class="space-y-0.5">${liHtml}</ul>
+                    <div class="flex items-center justify-end gap-1.5 pt-1.5 border-t border-[#E2E2E2]">
+                      <button
+                        type="button"
+                        data-edit-expense-id="${escapeHtml(exp.id)}"
+                        class="edit-expense-btn px-2.5 py-1 bg-[#FFFFFF] hover:bg-[#F7F7F7] text-[#111111] border border-[#111111] text-[10px] font-bold uppercase tracking-wider cursor-pointer"
+                      >
+                        Edit
+                      </button>
+                      <button
+                        type="button"
+                        data-delete-expense-id="${escapeHtml(exp.id)}"
+                        class="delete-expense-btn px-2.5 py-1 bg-[#FFFFFF] hover:bg-[#B42318] hover:text-[#FFFFFF] text-[#B42318] border border-[#B42318] text-[10px] font-bold uppercase tracking-wider cursor-pointer"
+                      >
+                        Delete
+                      </button>
+                    </div>
+                  </article>
+                </div>
+              `;
+            })
+            .join('');
+
+          bindSwipeGestures(dom.expensesList, {
+            onSwipeRight: (id) => startEditingExpense(id),
+            onSwipeLeft: (id) => deleteExpenseById(id)
+          });
+        }
+
+        dom.transferCountBadge.textContent = `${s.transfers.length} ${s.transfers.length === 1 ? 'transfer' : 'transfers'}`;
+        if (s.transfers.length === 0) {
+          dom.settlementsList.innerHTML =
+            '<div class="p-2.5 bg-[#F7F7F7] border border-[#0A6E3D] text-[11px] font-bold uppercase tracking-wider text-[#0A6E3D]">All Group Balances Settled</div>';
+        } else {
+          dom.settlementsList.innerHTML = s.transfers
+            .map(
+              (t) => `
+                <div class="flex items-center justify-between gap-2 p-2.5 bg-[#F7F7F7] border border-[#111111] text-xs">
+                  <div class="min-w-0 truncate">
+                    <span class="font-bold text-[#111111]">${escapeHtml(t.fromName)}</span>
+                    <span class="text-[#555555] font-mono mx-1">-&gt;</span>
+                    <span class="font-bold text-[#111111]">${escapeHtml(t.toName)}</span>
+                  </div>
+                  <span class="font-bold tabular-nums text-[#FFFFFF] bg-[#111111] px-2 py-0.5 shrink-0">
+                    ${escapeHtml(formatMoney(t.amount))}
+                  </span>
+                </div>
+              `
+            )
+            .join('');
+        }
+
+        dom.memberBalancesList.innerHTML = s.memberRows
+          .map((r) => {
+            const isPos = r.netBalance > 0.02;
+            const isNeg = r.netBalance < -0.02;
+            const netText = isPos
+              ? `Gets ${formatMoney(r.netBalance)}`
+              : isNeg
+                ? `Owes ${formatMoney(Math.abs(r.netBalance))}`
+                : 'Settled';
+            const netStyle = isPos
+              ? 'text-[#0A6E3D] border-[#0A6E3D] bg-[#FFFFFF]'
+              : isNeg
+                ? 'text-[#B42318] border-[#B42318] bg-[#FFFFFF]'
+                : 'text-[#111111] border-[#111111] bg-[#FFFFFF]';
+
+            return `
+              <div class="flex items-center justify-between gap-2 p-2.5 bg-[#F7F7F7] border border-[#111111]">
+                <div class="min-w-0">
+                  <div class="text-xs font-bold text-[#111111] truncate">${escapeHtml(r.name)}</div>
+                  <div class="text-[10px] text-[#555555] tabular-nums">
+                    Share ${escapeHtml(formatMoney(r.totalShare))} · Paid ${escapeHtml(formatMoney(r.totalPaid))}
+                  </div>
+                </div>
+                <span class="text-[10px] font-bold uppercase tracking-wider tabular-nums px-2 py-0.5 border shrink-0 ${netStyle}">
+                  ${escapeHtml(netText)}
+                </span>
+              </div>
+            `;
+          })
+          .join('');
+
+        dom.groupChatSummaryText.value = buildPlainTextGroupSummary(s);
+      }
+
+      function resetExpenseForm() {
+        dom.editingExpenseId.value = '';
+        dom.expenseForm.reset();
+        dom.expenseDate.value = toIsoDate(getTodayMidnight());
+        dom.expenseSharedCharges.value = '0';
+        dom.expenseSharedSplitMode.value = 'proportional';
+        if (state.split.members.length > 0) {
+          dom.expensePayer.value = state.split.members[0].id;
+        }
+        dom.cancelExpenseEditBtn.classList.add('hidden');
+        initDraftLineItems();
+      }
+
+      function handleAddMember(e) {
+        e.preventDefault();
+        const name = dom.newMemberName.value.trim();
+        if (!name) {
+          showToast('Enter a participant name first.', 'error');
+          dom.newMemberName.focus();
+          return;
+        }
+        const member = { id: uid('m'), name };
+        state.split.members.push(member);
+        draftLineItems.forEach((li) => {
+          if (!li.participantIds.includes(member.id)) {
+            li.participantIds.push(member.id);
+          }
+        });
+        dom.newMemberName.value = '';
+        saveState();
+        renderSplitModule();
+        renderLineItemEditorRows();
+        showToast(`Added "${name}".`, 'success');
+      }
+
+      function handleExpenseSubmit(e) {
+        e.preventDefault();
+        if (state.split.members.length === 0) {
+          showToast('Add at least one group member first.', 'error');
+          return;
+        }
+        const title = dom.expenseTitle.value.trim();
+        if (!title) {
+          showToast('Enter an expense title.', 'error');
+          dom.expenseTitle.focus();
+          return;
+        }
+
+        const cleanedItems = draftLineItems
+          .map((li) => ({
+            id: li.id || uid('li'),
+            label: (li.label || '').trim() || 'Shared Item',
+            amount: Math.max(0, Number(li.amount) || 0),
+            participantIds: (li.participantIds || []).filter((pid) =>
+              state.split.members.some((m) => m.id === pid)
+            )
+          }))
+          .filter((li) => li.amount > 0);
+
+        const sharedCharges = Math.max(0, Number(dom.expenseSharedCharges.value) || 0);
+        if (cleanedItems.length === 0 && sharedCharges <= 0) {
+          showToast('Enter at least one item amount or shared charge.', 'error');
+          return;
+        }
+
+        const record = {
+          id: dom.editingExpenseId.value || uid('exp'),
+          title,
+          date: dom.expenseDate.value || toIsoDate(getTodayMidnight()),
+          paidBy: dom.expensePayer.value || state.split.members[0].id,
+          sharedCharges,
+          sharedSplitMode: dom.expenseSharedSplitMode.value || 'proportional',
+          items: cleanedItems.length > 0
+            ? cleanedItems
+            : [
+                {
+                  id: uid('li'),
+                  label: 'Shared Charge',
+                  amount: 0,
+                  participantIds: state.split.members.map((m) => m.id)
+                }
+              ]
+        };
+
+        const idx = state.split.expenses.findIndex((x) => x.id === record.id);
+        if (idx >= 0) {
+          state.split.expenses[idx] = record;
+          showToast(`Updated "${record.title}".`, 'success');
+        } else {
+          state.split.expenses.unshift(record);
+          showToast(`Logged "${record.title}".`, 'success');
+        }
+
+        saveState();
+        syncTabVisuals();
+        resetExpenseForm();
+        closeBottomSheet();
+        renderSplitModule();
+      }
+
+      // =====================================================================
+      // MODULE 2: WARRANTY, RECEIPT & SERVICE-INTERVAL VAULT
+      // =====================================================================
+
+      function computeVaultMetrics(item) {
+        const warrantyDate = parseLocalDate(item.warrantyExpiry);
+        const daysToWarranty = daysFromToday(warrantyDate);
+        const hasService = (Number(item.intervalValue) || 0) > 0;
+
+        let nextServiceDate = null;
+        let daysToService = null;
+        if (hasService) {
+          const anchor = item.lastServicedDate || item.purchaseDate || toIsoDate(getTodayMidnight());
+          nextServiceDate = addIntervalToIso(anchor, item.intervalValue, item.intervalUnit);
+          daysToService = daysFromToday(nextServiceDate);
+        }
+
+        const warrantyExpired = daysToWarranty < 0;
+        const warrantyExpiringSoon = !warrantyExpired && daysToWarranty <= 30;
+        const serviceDueSoonOrOverdue = hasService && daysToService <= 14;
+
+        let statusLabel = 'ACTIVE';
+        let statusStyle = 'text-[#0A6E3D] border-[#0A6E3D] bg-[#FFFFFF]';
+
+        if (serviceDueSoonOrOverdue) {
+          statusLabel = daysToService < 0 ? 'SERVICE OVERDUE' : 'SERVICE DUE';
+          statusStyle = 'text-[#B42318] border-[#B42318] bg-[#FFFFFF]';
+        } else if (warrantyExpiringSoon) {
+          statusLabel = 'EXPIRING SOON';
+          statusStyle = 'text-[#8A5300] border-[#8A5300] bg-[#FFFFFF]';
+        } else if (warrantyExpired) {
+          statusLabel = 'EXPIRED';
+          statusStyle = 'text-[#555555] border-[#777777] bg-[#F7F7F7]';
+        }
+
+        return {
+          warrantyDate,
+          daysToWarranty,
+          hasService,
+          nextServiceDate,
+          daysToService,
+          warrantyExpired,
+          warrantyExpiringSoon,
+          serviceDueSoonOrOverdue,
+          statusLabel,
+          statusStyle
+        };
+      }
+
+      function markVaultServiceDone(itemId) {
+        const item = state.vault.find((x) => x.id === itemId);
+        if (!item) return;
+        const todayIso = toIsoDate(getTodayMidnight());
+        item.lastServicedDate = todayIso;
+        const nextDue = addIntervalToIso(todayIso, item.intervalValue, item.intervalUnit);
+        saveState();
+        renderVaultModule();
+        showToast(`Service done for "${item.itemName}". Next: ${formatDateDisplay(nextDue)}.`, 'success');
+      }
+
+      function startEditingVaultItem(itemId) {
+        const item = state.vault.find((x) => x.id === itemId);
+        if (!item) return;
+        dom.editingVaultId.value = item.id;
+        dom.vaultItemName.value = item.itemName;
+        dom.vaultCategory.value = item.category || 'Other';
+        dom.vaultPurchasePrice.value = item.purchasePrice || '';
+        dom.vaultVendor.value = item.vendor || '';
+        dom.vaultSerialRef.value = item.serialRef || '';
+        dom.vaultPurchaseDate.value = item.purchaseDate || toIsoDate(getTodayMidnight());
+        dom.vaultWarrantyExpiry.value = item.warrantyExpiry || toIsoDate(getTodayMidnight());
+        dom.vaultServiceType.value = item.serviceType || '';
+        dom.vaultIntervalValue.value = String(item.intervalValue ?? 0);
+        dom.vaultIntervalUnit.value = item.intervalUnit || 'months';
+        dom.vaultLastServicedDate.value = item.lastServicedDate || '';
+        dom.vaultNotes.value = item.notes || '';
+        dom.cancelVaultEditBtn.classList.remove('hidden');
+        openBottomSheet(`Edit: ${item.itemName}`);
+      }
+
+      function deleteVaultItemById(id) {
+        state.vault = state.vault.filter((x) => x.id !== id);
+        if (dom.editingVaultId.value === id) resetVaultForm();
+        saveState();
+        syncTabVisuals();
+        renderVaultModule();
+        showToast('Deleted item from vault.', 'info');
+      }
+
+      function syncVaultFilterButtons() {
+        dom.vaultFilterBtns.forEach((btn) => {
+          const active = btn.dataset.vaultFilter === vaultFilter;
+          btn.className = active
+            ? 'vault-filter-btn px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider border bg-[#111111] text-[#FFFFFF] border-[#111111] cursor-pointer'
+            : 'vault-filter-btn px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider border bg-[#FFFFFF] hover:bg-[#F7F7F7] text-[#111111] border-[#111111] cursor-pointer';
+        });
+      }
+
+      function renderVaultModule() {
+        syncVaultFilterButtons();
+
+        const enriched = state.vault.map((item) => ({
+          item,
+          m: computeVaultMetrics(item)
+        }));
+
+        const expiringCount = enriched.filter((x) => x.m.warrantyExpiringSoon).length;
+        const serviceAlertCount = enriched.filter((x) => x.m.serviceDueSoonOrOverdue).length;
+        const activeWarrantyCount = enriched.filter((x) => !x.m.warrantyExpired).length;
+        const totalAssetValue = state.vault.reduce((acc, x) => acc + (Number(x.purchasePrice) || 0), 0);
+
+        dom.vaultSummaryStrip.innerHTML = `
+          <div class="border-r border-b border-[#111111] p-3 bg-[#FFFFFF]">
+            <span class="text-[9px] font-bold uppercase tracking-widest text-[#666666]">Vault Items</span>
+            <div class="mt-0.5 text-lg font-bold tabular-nums text-[#111111]">${state.vault.length}</div>
+            <span class="text-[10px] text-[#555555] tabular-nums">${activeWarrantyCount} active warranty</span>
+          </div>
+
+          <div class="border-r border-b border-[#111111] p-3 bg-[#FFFFFF]">
+            <span class="text-[9px] font-bold uppercase tracking-widest text-[#666666]">Expiring (&le;30d)</span>
+            <div class="mt-0.5 text-lg font-bold tabular-nums text-[#8A5300]">${expiringCount}</div>
+            <span class="text-[10px] text-[#555555]">Warranty cutoffs</span>
+          </div>
+
+          <div class="border-r border-b border-[#111111] p-3 bg-[#FFFFFF]">
+            <span class="text-[9px] font-bold uppercase tracking-widest text-[#666666]">Service Due</span>
+            <div class="mt-0.5 text-lg font-bold tabular-nums text-[#B42318]">${serviceAlertCount}</div>
+            <span class="text-[10px] text-[#555555]">&le;14d or overdue</span>
+          </div>
+
+          <div class="border-r border-b border-[#111111] p-3 bg-[#FFFFFF]">
+            <span class="text-[9px] font-bold uppercase tracking-widest text-[#666666]">Asset Value</span>
+            <div class="mt-0.5 text-lg font-bold tabular-nums text-[#111111]">${escapeHtml(formatMoney(totalAssetValue))}</div>
+            <span class="text-[10px] text-[#555555]">Receipts logged</span>
+          </div>
+        `;
+
+        const q = vaultSearch.trim().toLowerCase();
+        const filtered = enriched.filter(({ item, m }) => {
+          if (vaultFilter === 'Active' && m.warrantyExpired) return false;
+          if (vaultFilter === 'Warranty Expiring Soon' && !m.warrantyExpiringSoon) return false;
+          if (vaultFilter === 'Service Due Soon / Overdue' && !m.serviceDueSoonOrOverdue) return false;
+          if (vaultFilter === 'Expired' && !m.warrantyExpired) return false;
+
+          if (q) {
+            const hay = `${item.itemName} ${item.category} ${item.vendor || ''} ${item.serialRef || ''} ${item.serviceType || ''} ${item.notes || ''}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+        if (filtered.length === 0) {
+          dom.vaultItemsList.innerHTML = '';
+          dom.vaultEmptyState.classList.remove('hidden');
+        } else {
+          dom.vaultEmptyState.classList.add('hidden');
+          dom.vaultItemsList.innerHTML = filtered
+            .map(({ item, m }) => {
+              const warrantyText = m.warrantyExpired
+                ? `Expired ${Math.abs(m.daysToWarranty)}d ago (${formatDateDisplay(m.warrantyDate)})`
+                : `${m.daysToWarranty}d left (${formatDateDisplay(m.warrantyDate)})`;
+
+              const serviceText = !m.hasService
+                ? 'No recurring interval'
+                : m.daysToService < 0
+                  ? `Overdue ${Math.abs(m.daysToService)}d (${formatDateDisplay(m.nextServiceDate)})`
+                  : m.daysToService === 0
+                    ? `Due TODAY (${formatDateDisplay(m.nextServiceDate)})`
+                    : `In ${m.daysToService}d (${formatDateDisplay(m.nextServiceDate)})`;
+
+              return `
+                <div class="swipe-track-wrap">
+                  <div class="swipe-action-bg bg-[#F7F7F7]">
+                    <span class="text-[#0A6E3D]">${m.hasService ? 'SERVICE DONE &rarr;' : 'VAULT ITEM'}</span>
+                    <span class="text-[#B42318]">&larr; DELETE</span>
+                  </div>
+                  <article data-swipe-id="${escapeHtml(item.id)}" class="swipe-card-surface p-3.5 space-y-2.5">
+                    <div class="flex items-start justify-between gap-2 pb-2 border-b border-[#E2E2E2]">
+                      <div class="min-w-0">
+                        <span class="text-[9px] font-bold uppercase tracking-widest text-[#666666]">${escapeHtml(item.category)}</span>
+                        <h3 class="text-xs sm:text-sm font-bold text-[#111111] truncate">${escapeHtml(item.itemName)}</h3>
+                      </div>
+                      <span class="text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 border shrink-0 ${m.statusStyle}">
+                        ${escapeHtml(m.statusLabel)}
+                      </span>
+                    </div>
+
+                    <div class="grid grid-cols-2 border border-[#111111] divide-x divide-[#111111] text-[11px] bg-[#F7F7F7]">
+                      <div class="p-2">
+                        <span class="text-[9px] font-bold uppercase tracking-wider text-[#666666] block">Warranty</span>
+                        <span class="font-bold tabular-nums text-[#111111] block mt-0.5">${escapeHtml(warrantyText)}</span>
+                      </div>
+                      <div class="p-2">
+                        <span class="text-[9px] font-bold uppercase tracking-wider text-[#666666] block">${escapeHtml(item.serviceType || 'Service')}</span>
+                        <span class="font-bold tabular-nums text-[#111111] block mt-0.5">${escapeHtml(serviceText)}</span>
+                      </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-between gap-1 text-[11px] text-[#333333]">
+                      <span>Vendor: <strong class="text-[#111111]">${escapeHtml(item.vendor || '—')}</strong></span>
+                      <span>Ref: <strong class="font-mono text-[#111111]">${escapeHtml(item.serialRef || '—')}</strong></span>
+                      ${
+                        Number(item.purchasePrice) > 0
+                          ? `<span class="tabular-nums font-bold text-[#111111]">${escapeHtml(formatMoney(item.purchasePrice))}</span>`
+                          : ''
+                      }
+                    </div>
+
+                    ${
+                      item.notes
+                        ? `<p class="text-[11px] text-[#333333] bg-[#F7F7F7] border border-[#D4D4D4] px-2.5 py-1.5">${escapeHtml(item.notes)}</p>`
+                        : ''
+                    }
+
+                    <div class="pt-2 border-t border-[#E2E2E2] flex items-center flex-wrap gap-1.5">
+                      ${
+                        m.hasService
+                          ? `<button
+                              type="button"
+                              data-vault-service-done="${escapeHtml(item.id)}"
+                              class="vault-service-btn px-2.5 py-1 bg-[#111111] hover:bg-[#0A6E3D] text-[#FFFFFF] text-[10px] font-bold uppercase tracking-wider cursor-pointer"
+                            >
+                              Service Done
+                            </button>`
+                          : ''
+                      }
+                      <button
+                        type="button"
+                        data-vault-edit="${escapeHtml(item.id)}"
+                        class="vault-edit-btn px-2.5 py-1 bg-[#FFFFFF] hover:bg-[#F7F7F7] text-[#111111] border border-[#111111] text-[10px] font-bold uppercase tracking-wider cursor-pointer"
+                      >
+                        Edit
+                      </button>
+                      <button
+                        type="button"
+                        data-vault-copy="${escapeHtml(item.id)}"
+                        class="vault-copy-btn px-2.5 py-1 bg-[#FFFFFF] hover:bg-[#F7F7F7] text-[#111111] border border-[#111111] text-[10px] font-bold uppercase tracking-wider cursor-pointer"
+                      >
+                        Copy
+                      </button>
+                      <button
+                        type="button"
+                        data-vault-delete="${escapeHtml(item.id)}"
+                        class="vault-delete-btn ml-auto px-2.5 py-1 bg-[#FFFFFF] hover:bg-[#B42318] hover:text-[#FFFFFF] text-[#B42318] border border-[#B42318] text-[10px] font-bold uppercase tracking-wider cursor-pointer"
+                      >
+                        Delete
+                      </button>
+                    </div>
+                  </article>
+                </div>
+              `;
+            })
+            .join('');
+
+          bindSwipeGestures(dom.vaultItemsList, {
+            onSwipeRight: (id) => {
+              const target = state.vault.find((x) => x.id === id);
+              if (target && (Number(target.intervalValue) || 0) > 0) {
+                markVaultServiceDone(id);
+              } else {
+                startEditingVaultItem(id);
+              }
+            },
+            onSwipeLeft: (id) => deleteVaultItemById(id)
+          });
+        }
+      }
+
+      function resetVaultForm() {
+        dom.editingVaultId.value = '';
+        dom.vaultForm.reset();
+        const todayIso = toIsoDate(getTodayMidnight());
+        dom.vaultPurchaseDate.value = todayIso;
+        dom.vaultWarrantyExpiry.value = toIsoDate(addDaysToIso(todayIso, 365));
+        dom.vaultIntervalValue.value = '6';
+        dom.vaultIntervalUnit.value = 'months';
+        dom.vaultLastServicedDate.value = todayIso;
+        dom.cancelVaultEditBtn.classList.add('hidden');
+      }
+
+      function handleVaultSubmit(e) {
+        e.preventDefault();
+        const itemName = dom.vaultItemName.value.trim();
+        if (!itemName) {
+          showToast('Enter an item name.', 'error');
+          dom.vaultItemName.focus();
+          return;
+        }
+
+        const record = {
+          id: dom.editingVaultId.value || uid('v'),
+          itemName,
+          category: dom.vaultCategory.value,
+          purchasePrice: Math.max(0, Number(dom.vaultPurchasePrice.value) || 0),
+          vendor: dom.vaultVendor.value.trim(),
+          serialRef: dom.vaultSerialRef.value.trim(),
+          purchaseDate: dom.vaultPurchaseDate.value || toIsoDate(getTodayMidnight()),
+          warrantyExpiry: dom.vaultWarrantyExpiry.value || toIsoDate(getTodayMidnight()),
+          serviceType: dom.vaultServiceType.value.trim(),
+          intervalValue: Math.max(0, Number(dom.vaultIntervalValue.value) || 0),
+          intervalUnit: dom.vaultIntervalUnit.value === 'days' ? 'days' : 'months',
+          lastServicedDate: dom.vaultLastServicedDate.value || '',
+          notes: dom.vaultNotes.value.trim()
+        };
+
+        const idx = state.vault.findIndex((x) => x.id === record.id);
+        if (idx >= 0) {
+          state.vault[idx] = record;
+          showToast(`Updated "${record.itemName}".`, 'success');
+        } else {
+          state.vault.unshift(record);
+          showToast(`Added "${record.itemName}" to vault.`, 'success');
+        }
+
+        saveState();
+        syncTabVisuals();
+        resetVaultForm();
+        closeBottomSheet();
+        renderVaultModule();
+      }
+
+      // =====================================================================
+      // MODULE 3: REFUND, CLAIM & REIMBURSEMENT TRACKER
+      // =====================================================================
+
+      function computeClaimMetrics(claim) {
+        const totalAmount = Math.max(0, Number(claim.totalAmount) || 0);
+        const recoveredAmount = Math.min(totalAmount, Math.max(0, Number(claim.recoveredAmount) || 0));
+        const remainingAmount = Math.max(0, totalAmount - recoveredAmount);
+        const turnaroundDays = Math.max(1, Number(claim.turnaroundDays) || 7);
+        const expectedDate = addDaysToIso(claim.submittedDate, turnaroundDays);
+        const deltaDays = daysFromToday(expectedDate);
+
+        let effectiveStatus = claim.status || 'Pending';
+        if (remainingAmount <= 0.005 || effectiveStatus === 'Settled') {
+          effectiveStatus = 'Settled';
+        } else if (deltaDays < 0 && effectiveStatus === 'Pending') {
+          effectiveStatus = 'Follow-Up Due';
+        }
+
+        const isFollowUpOrOverdue =
+          effectiveStatus !== 'Settled' &&
+          (effectiveStatus === 'Follow-Up Due' || deltaDays < 0);
+
+        let statusStyle = 'text-[#8A5300] border-[#8A5300] bg-[#FFFFFF]';
+        if (effectiveStatus === 'Settled') {
+          statusStyle = 'text-[#0A6E3D] border-[#0A6E3D] bg-[#FFFFFF]';
+        } else if (isFollowUpOrOverdue) {
+          statusStyle = 'text-[#B42318] border-[#B42318] bg-[#FFFFFF]';
+        } else if (effectiveStatus === 'Partially Settled') {
+          statusStyle = 'text-[#111111] border-[#111111] bg-[#F7F7F7]';
+        }
+
+        return {
+          totalAmount,
+          recoveredAmount,
+          remainingAmount,
+          expectedDate,
+          deltaDays,
+          effectiveStatus,
+          isFollowUpOrOverdue,
+          statusStyle
+        };
+      }
+
+      function markClaimSettledById(claimId) {
+        const claim = state.claims.find((x) => x.id === claimId);
+        if (!claim) return;
+        claim.recoveredAmount = claim.totalAmount;
+        claim.status = 'Settled';
+        saveState();
+        renderClaimsModule();
+        showToast(`Marked "${claim.title}" settled.`, 'success');
+      }
+
+      function startEditingClaim(claimId) {
+        const claim = state.claims.find((x) => x.id === claimId);
+        if (!claim) return;
+        dom.editingClaimId.value = claim.id;
+        dom.claimTitle.value = claim.title;
+        dom.claimSourceRef.value = claim.sourceRef || '';
+        dom.claimType.value = claim.type || 'Refund';
+        dom.claimTotalAmount.value = String(claim.totalAmount);
+        dom.claimRecoveredAmount.value = String(claim.recoveredAmount || 0);
+        dom.claimSubmittedDate.value = claim.submittedDate || toIsoDate(getTodayMidnight());
+        dom.claimTurnaroundDays.value = String(claim.turnaroundDays || 7);
+        dom.claimStatus.value = claim.status || 'Pending';
+        dom.claimChecklistText.value = (claim.checklist || []).map((c) => c.text).join('\n');
+        dom.claimNotes.value = claim.notes || '';
+        dom.cancelClaimEditBtn.classList.remove('hidden');
+        updateClaimExpectedPreview();
+        openBottomSheet(`Edit: ${claim.title}`);
+      }
+
+      function deleteClaimById(id) {
+        state.claims = state.claims.filter((x) => x.id !== id);
+        if (dom.editingClaimId.value === id) resetClaimForm();
+        saveState();
+        syncTabVisuals();
+        renderClaimsModule();
+        showToast('Deleted claim record.', 'info');
+      }
+
+      function updateClaimExpectedPreview() {
+        if (!dom.claimExpectedDatePreview) return;
+        const subDate = dom.claimSubmittedDate.value || toIsoDate(getTodayMidnight());
+        const days = Math.max(1, Number(dom.claimTurnaroundDays.value) || 7);
+        const expDate = addDaysToIso(subDate, days);
+        const delta = daysFromToday(expDate);
+        const hint =
+          delta < 0
+            ? `Overdue by ${Math.abs(delta)}d`
+            : delta === 0
+              ? 'Due TODAY'
+              : `${delta}d left`;
+        dom.claimExpectedDatePreview.textContent = `Expected: ${formatDateDisplay(expDate)} (${hint})`;
+      }
+
+      function syncClaimFilterButtons() {
+        dom.claimFilterBtns.forEach((btn) => {
+          const active = btn.dataset.claimFilter === claimFilter;
+          btn.className = active
+            ? 'claim-filter-btn px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider border bg-[#111111] text-[#FFFFFF] border-[#111111] cursor-pointer'
+            : 'claim-filter-btn px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider border bg-[#FFFFFF] hover:bg-[#F7F7F7] text-[#111111] border-[#111111] cursor-pointer';
+        });
+      }
+
+      function renderClaimsModule() {
+        syncClaimFilterButtons();
+        updateClaimExpectedPreview();
+
+        const enriched = state.claims.map((claim) => ({
+          claim,
+          m: computeClaimMetrics(claim)
+        }));
+
+        const awaitingSum = enriched.reduce(
+          (acc, x) => (x.m.effectiveStatus === 'Settled' ? acc : acc + x.m.remainingAmount),
+          0
+        );
+        const recoveredSum = enriched.reduce((acc, x) => acc + x.m.recoveredAmount, 0);
+        const followUpCount = enriched.filter((x) => x.m.isFollowUpOrOverdue).length;
+        const openCount = enriched.filter((x) => x.m.effectiveStatus !== 'Settled').length;
+
+        dom.claimsSummaryStrip.innerHTML = `
+          <div class="border-r border-b border-[#111111] p-3 bg-[#FFFFFF]">
+            <span class="text-[9px] font-bold uppercase tracking-widest text-[#666666]">Awaiting</span>
+            <div class="mt-0.5 text-lg font-bold tabular-nums text-[#8A5300]">${escapeHtml(formatMoney(awaitingSum))}</div>
+            <span class="text-[10px] text-[#555555] tabular-nums">${openCount} open</span>
+          </div>
+
+          <div class="border-r border-b border-[#111111] p-3 bg-[#FFFFFF]">
+            <span class="text-[9px] font-bold uppercase tracking-widest text-[#666666]">Recovered</span>
+            <div class="mt-0.5 text-lg font-bold tabular-nums text-[#0A6E3D]">${escapeHtml(formatMoney(recoveredSum))}</div>
+            <span class="text-[10px] text-[#555555]">Credited back</span>
+          </div>
+
+          <div class="border-r border-b border-[#111111] p-3 bg-[#FFFFFF]">
+            <span class="text-[9px] font-bold uppercase tracking-widest text-[#666666]">Follow-Up</span>
+            <div class="mt-0.5 text-lg font-bold tabular-nums text-[#B42318]">${followUpCount}</div>
+            <span class="text-[10px] text-[#555555]">Past due / flagged</span>
+          </div>
+
+          <div class="border-r border-b border-[#111111] p-3 bg-[#FFFFFF]">
+            <span class="text-[9px] font-bold uppercase tracking-widest text-[#666666]">Total Claims</span>
+            <div class="mt-0.5 text-lg font-bold tabular-nums text-[#111111]">${state.claims.length}</div>
+            <span class="text-[10px] text-[#555555]">All records</span>
+          </div>
+        `;
+
+        const q = claimSearch.trim().toLowerCase();
+        const filtered = enriched.filter(({ claim, m }) => {
+          if (claimFilter === 'Follow-Up / Overdue' && !m.isFollowUpOrOverdue) return false;
+          if (claimFilter === 'Pending' && m.effectiveStatus !== 'Pending') return false;
+          if (claimFilter === 'Partially Settled' && m.effectiveStatus !== 'Partially Settled') return false;
+          if (claimFilter === 'Settled' && m.effectiveStatus !== 'Settled') return false;
+
+          if (q) {
+            const hay = `${claim.title} ${claim.sourceRef || ''} ${claim.type || ''} ${claim.notes || ''}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+        if (filtered.length === 0) {
+          dom.claimsList.innerHTML = '';
+          dom.claimsEmptyState.classList.remove('hidden');
+        } else {
+          dom.claimsEmptyState.classList.add('hidden');
+          dom.claimsList.innerHTML = filtered
+            .map(({ claim, m }) => {
+              const checklistHtml = (claim.checklist || [])
+                .map(
+                  (chk) => `
+                    <label class="flex items-center gap-2 text-[11px] text-[#222222] cursor-pointer select-none">
+                      <input
+                        type="checkbox"
+                        data-claim-id="${escapeHtml(claim.id)}"
+                        data-chk-id="${escapeHtml(chk.id)}"
+                        class="claim-chk-toggle w-3.5 h-3.5 border border-[#111111] accent-[#111111] cursor-pointer"
+                        ${chk.done ? 'checked' : ''}
+                      />
+                      <span class="${chk.done ? 'line-through text-[#777777]' : ''}">${escapeHtml(chk.text)}</span>
+                    </label>
+                  `
+                )
+                .join('');
+
+              const expectedText =
+                m.effectiveStatus === 'Settled'
+                  ? `Settled (${formatDateDisplay(m.expectedDate)})`
+                  : m.deltaDays < 0
+                    ? `Overdue ${Math.abs(m.deltaDays)}d (${formatDateDisplay(m.expectedDate)})`
+                    : `Due ${formatDateDisplay(m.expectedDate)} (${m.deltaDays}d)`;
+
+              return `
+                <div class="swipe-track-wrap ${m.isFollowUpOrOverdue ? 'border-[#B42318]' : ''}">
+                  <div class="swipe-action-bg bg-[#F7F7F7]">
+                    <span class="text-[#0A6E3D]">SETTLED &rarr;</span>
+                    <span class="text-[#B42318]">&larr; DELETE</span>
+                  </div>
+                  <article data-swipe-id="${escapeHtml(claim.id)}" class="swipe-card-surface p-3.5 space-y-2.5">
+                    <div class="flex items-start justify-between gap-2 pb-2 border-b border-[#E2E2E2]">
+                      <div class="min-w-0">
+                        <span class="text-[9px] font-bold uppercase tracking-widest text-[#666666]">
+                          ${escapeHtml(claim.type || 'Refund')} // <span class="font-mono text-[#111111]">${escapeHtml(claim.sourceRef || 'NO-REF')}</span>
+                        </span>
+                        <h3 class="text-xs sm:text-sm font-bold text-[#111111] truncate mt-0.5">${escapeHtml(claim.title)}</h3>
+                      </div>
+                      <span class="text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 border shrink-0 ${m.statusStyle}">
+                        ${escapeHtml(m.effectiveStatus)}
+                      </span>
+                    </div>
+
+                    <div class="grid grid-cols-3 border border-[#111111] divide-x divide-[#111111] bg-[#F7F7F7] text-[11px]">
+                      <div class="p-2">
+                        <span class="text-[9px] font-bold uppercase tracking-wider text-[#666666] block">Claimed</span>
+                        <span class="font-bold tabular-nums text-[#111111]">${escapeHtml(formatMoney(m.totalAmount))}</span>
+                      </div>
+                      <div class="p-2">
+                        <span class="text-[9px] font-bold uppercase tracking-wider text-[#666666] block">Recovered</span>
+                        <span class="font-bold tabular-nums text-[#0A6E3D]">${escapeHtml(formatMoney(m.recoveredAmount))}</span>
+                      </div>
+                      <div class="p-2">
+                        <span class="text-[9px] font-bold uppercase tracking-wider text-[#666666] block">Remaining</span>
+                        <span class="font-bold tabular-nums text-[#8A5300]">${escapeHtml(formatMoney(m.remainingAmount))}</span>
+                      </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-between gap-1 text-[10px] tabular-nums">
+                      <span class="text-[#555555]">Sub: ${escapeHtml(formatDateDisplay(parseLocalDate(claim.submittedDate)))}</span>
+                      <span class="font-bold ${m.isFollowUpOrOverdue ? 'text-[#B42318]' : 'text-[#111111]'}">${escapeHtml(expectedText)}</span>
+                    </div>
+
+                    ${
+                      checklistHtml
+                        ? `<div class="bg-[#F7F7F7] border border-[#111111] p-2.5 space-y-1">
+                            <div class="text-[9px] font-bold uppercase tracking-widest text-[#555555]">Follow-Up Checklist</div>
+                            ${checklistHtml}
+                          </div>`
+                        : ''
+                    }
+
+                    ${
+                      claim.notes
+                        ? `<p class="text-[11px] text-[#333333] bg-[#F7F7F7] border border-[#D4D4D4] px-2.5 py-1.5">${escapeHtml(claim.notes)}</p>`
+                        : ''
+                    }
+
+                    <div class="pt-2 border-t border-[#E2E2E2] flex items-center flex-wrap gap-1.5">
+                      ${
+                        m.effectiveStatus !== 'Settled'
+                          ? `<button
+                              type="button"
+                              data-claim-settle="${escapeHtml(claim.id)}"
+                              class="claim-settle-btn px-2.5 py-1 bg-[#111111] hover:bg-[#0A6E3D] text-[#FFFFFF] text-[10px] font-bold uppercase tracking-wider cursor-pointer"
+                            >
+                              Settle
+                            </button>`
+                          : ''
+                      }
+                      <button
+                        type="button"
+                        data-claim-nudge="${escapeHtml(claim.id)}"
+                        class="claim-nudge-btn px-2.5 py-1 bg-[#FFFFFF] hover:bg-[#F7F7F7] text-[#111111] border border-[#111111] text-[10px] font-bold uppercase tracking-wider cursor-pointer"
+                      >
+                        Follow-Up
+                      </button>
+                      <button
+                        type="button"
+                        data-claim-edit="${escapeHtml(claim.id)}"
+                        class="claim-edit-btn px-2.5 py-1 bg-[#FFFFFF] hover:bg-[#F7F7F7] text-[#111111] border border-[#111111] text-[10px] font-bold uppercase tracking-wider cursor-pointer"
+                      >
+                        Edit
+                      </button>
+                      <button
+                        type="button"
+                        data-claim-delete="${escapeHtml(claim.id)}"
+                        class="claim-delete-btn ml-auto px-2.5 py-1 bg-[#FFFFFF] hover:bg-[#B42318] hover:text-[#FFFFFF] text-[#B42318] border border-[#B42318] text-[10px] font-bold uppercase tracking-wider cursor-pointer"
+                      >
+                        Delete
+                      </button>
+                    </div>
+                  </article>
+                </div>
+              `;
+            })
+            .join('');
+
+          bindSwipeGestures(dom.claimsList, {
+            onSwipeRight: (id) => markClaimSettledById(id),
+            onSwipeLeft: (id) => deleteClaimById(id)
+          });
+        }
+      }
+
+      function resetClaimForm() {
+        dom.editingClaimId.value = '';
+        dom.claimForm.reset();
+        dom.claimSubmittedDate.value = toIsoDate(getTodayMidnight());
+        dom.claimTurnaroundDays.value = '7';
+        dom.claimRecoveredAmount.value = '0';
+        dom.claimStatus.value = 'Pending';
+        dom.cancelClaimEditBtn.classList.add('hidden');
+        updateClaimExpectedPreview();
+      }
+
+      function handleClaimSubmit(e) {
+        e.preventDefault();
+        const title = dom.claimTitle.value.trim();
+        if (!title) {
+          showToast('Enter a claim or refund title.', 'error');
+          dom.claimTitle.focus();
+          return;
+        }
+        const totalAmount = Math.max(0, Number(dom.claimTotalAmount.value) || 0);
+        if (totalAmount <= 0) {
+          showToast('Enter a valid total claimed amount.', 'error');
+          dom.claimTotalAmount.focus();
+          return;
+        }
+
+        const existingId = dom.editingClaimId.value;
+        const existingClaim = existingId ? state.claims.find((c) => c.id === existingId) : null;
+
+        const lines = dom.claimChecklistText.value
+          .split('\n')
+          .map((s) => s.trim())
+          .filter(Boolean);
+
+        const checklist = lines.map((lineText, idx) => {
+          const prev = existingClaim && Array.isArray(existingClaim.checklist)
+            ? existingClaim.checklist[idx]
+            : null;
+          return {
+            id: prev && prev.text === lineText ? prev.id : uid('chk'),
+            text: lineText,
+            done: prev && prev.text === lineText ? Boolean(prev.done) : false
+          };
+        });
+
+        const recoveredAmount = Math.min(
+          totalAmount,
+          Math.max(0, Number(dom.claimRecoveredAmount.value) || 0)
+        );
+
+        let status = dom.claimStatus.value || 'Pending';
+        if (recoveredAmount >= totalAmount && totalAmount > 0) {
+          status = 'Settled';
+        } else if (recoveredAmount > 0 && status === 'Pending') {
+          status = 'Partially Settled';
+        }
+
+        const record = {
+          id: existingId || uid('c'),
+          title,
+          sourceRef: dom.claimSourceRef.value.trim(),
+          type: dom.claimType.value || 'Refund',
+          totalAmount,
+          recoveredAmount,
+          submittedDate: dom.claimSubmittedDate.value || toIsoDate(getTodayMidnight()),
+          turnaroundDays: Math.max(1, Number(dom.claimTurnaroundDays.value) || 7),
+          status,
+          checklist,
+          notes: dom.claimNotes.value.trim()
+        };
+
+        const idx = state.claims.findIndex((x) => x.id === record.id);
+        if (idx >= 0) {
+          state.claims[idx] = record;
+          showToast(`Updated "${record.title}".`, 'success');
+        } else {
+          state.claims.unshift(record);
+          showToast(`Logged "${record.title}".`, 'success');
+        }
+
+        saveState();
+        syncTabVisuals();
+        resetClaimForm();
+        closeBottomSheet();
+        renderClaimsModule();
+      }
+
+      // =====================================================================
+      // EXPORT / IMPORT & EVENT BINDING
+      // =====================================================================
+
+      function handleExportJson() {
+        try {
+          const payload = {
+            app: 'Financial & Administrative Friction Solvers Mobile',
+            exportedAt: new Date().toISOString(),
+            data: state
+          };
+          const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `friction-solvers-mobile-${toIsoDate(getTodayMidnight())}.json`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          showToast('Exported JSON backup.', 'success');
+        } catch (err) {
+          console.error('Export failed:', err);
+          showToast('Failed to export JSON.', 'error');
+        }
+      }
+
+      function handleImportJson(e) {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          try {
+            const parsed = JSON.parse(String(ev.target.result || ''));
+            const src = parsed && parsed.data && typeof parsed.data === 'object' ? parsed.data : parsed;
+            if (!src || typeof src !== 'object') {
+              showToast('Invalid JSON structure.', 'error');
+              return;
+            }
+            const demo = createDemoData();
+            state = {
+              activeTab: ['split', 'vault', 'claims'].includes(src.activeTab) ? src.activeTab : state.activeTab,
+              currency: CURRENCY_SYMBOLS[src.currency] ? src.currency : state.currency,
+              desktopFrameMode: src.desktopFrameMode === 'full' ? 'full' : state.desktopFrameMode,
+              split: {
+                members: Array.isArray(src.split?.members) && src.split.members.length > 0
+                  ? src.split.members
+                  : demo.split.members,
+                expenses: Array.isArray(src.split?.expenses) ? src.split.expenses : []
+              },
+              vault: Array.isArray(src.vault) ? src.vault : [],
+              claims: Array.isArray(src.claims) ? src.claims : []
+            };
+            dom.suiteCurrencySelect.value = state.currency;
+            applyViewportMode();
+            saveState();
+            syncTabVisuals();
+            initDraftLineItems();
+            renderAll();
+            showToast('Imported JSON data.', 'success');
+          } catch (err) {
+            console.error('Import failed:', err);
+            showToast('Invalid JSON file.', 'error');
+          } finally {
+            dom.importJsonInput.value = '';
+          }
+        };
+        reader.readAsText(file);
+      }
+
+      function renderAll() {
+        syncTabVisuals();
+        renderSplitModule();
+        renderVaultModule();
+        renderClaimsModule();
+      }
+
+      function bindEvents() {
+        dom.modeFrameBtn.addEventListener('click', () => {
+          state.desktopFrameMode = 'frame';
+          applyViewportMode();
+          saveState();
+        });
+
+        dom.modeFullBtn.addEventListener('click', () => {
+          state.desktopFrameMode = 'full';
+          applyViewportMode();
+          saveState();
+        });
+
+        dom.toggleUtilityDrawerBtn.addEventListener('click', () => {
+          const isHidden = dom.utilityDrawerStrip.classList.toggle('hidden');
+          dom.toggleUtilityDrawerBtn.setAttribute('aria-expanded', String(!isHidden));
+        });
+
+        dom.openSheetPrimaryBtn.addEventListener('click', () => {
+          if (state.activeTab === 'split') resetExpenseForm();
+          if (state.activeTab === 'vault') resetVaultForm();
+          if (state.activeTab === 'claims') resetClaimForm();
+          openBottomSheet();
+        });
+
+        dom.closeMobileSheetBtn.addEventListener('click', closeBottomSheet);
+        dom.mobileSheetBackdrop.addEventListener('click', (e) => {
+          if (e.target === dom.mobileSheetBackdrop) closeBottomSheet();
+        });
+
+        dom.suiteCurrencySelect.addEventListener('change', (e) => {
+          state.currency = e.target.value;
+          saveState();
+          renderAll();
+        });
+
+        dom.moduleTabs.forEach((btn) => {
+          btn.addEventListener('click', () => setActiveTab(btn.dataset.tab));
+        });
+
+        dom.resetDemoBtn.addEventListener('click', () => {
+          state = createDemoData();
+          dom.suiteCurrencySelect.value = state.currency;
+          vaultFilter = 'All';
+          vaultSearch = '';
+          dom.vaultSearchInput.value = '';
+          claimFilter = 'All';
+          claimSearch = '';
+          dom.claimsSearchInput.value = '';
+          applyViewportMode();
+          saveState();
+          resetExpenseForm();
+          resetVaultForm();
+          resetClaimForm();
+          closeBottomSheet();
+          renderAll();
+          showToast('Reset mobile demo data.', 'success');
+        });
+
+        dom.exportJsonBtn.addEventListener('click', handleExportJson);
+        dom.importJsonInput.addEventListener('change', handleImportJson);
+        dom.toastCloseBtn.addEventListener('click', () => dom.toastBanner.classList.add('hidden'));
+
+        // Split events
+        dom.addMemberForm.addEventListener('submit', handleAddMember);
+
+        dom.membersList.addEventListener('change', (e) => {
+          const input = e.target.closest('.member-rename-input');
+          if (!input) return;
+          const id = input.dataset.renameMemberId;
+          const nextName = input.value.trim();
+          const target = state.split.members.find((m) => m.id === id);
+          if (!target) return;
+          if (!nextName) {
+            input.value = target.name;
+            showToast('Member name cannot be empty.', 'warn');
+            return;
+          }
+          target.name = nextName;
+          saveState();
+          renderSplitModule();
+          renderLineItemEditorRows();
+          showToast(`Renamed to "${nextName}".`, 'success');
+        });
+
+        dom.membersList.addEventListener('click', (e) => {
+          const btn = e.target.closest('.remove-member-btn');
+          if (!btn) return;
+          const id = btn.dataset.removeMemberId;
+          if (state.split.members.length <= 1) {
+            showToast('At least one member must remain.', 'warn');
+            return;
+          }
+          state.split.members = state.split.members.filter((m) => m.id !== id);
+          state.split.expenses.forEach((exp) => {
+            if (exp.paidBy === id) exp.paidBy = state.split.members[0].id;
+            (exp.items || []).forEach((li) => {
+              li.participantIds = (li.participantIds || []).filter((pid) => pid !== id);
+              if (li.participantIds.length === 0) li.participantIds = [state.split.members[0].id];
+            });
+          });
+          draftLineItems.forEach((li) => {
+            li.participantIds = (li.participantIds || []).filter((pid) => pid !== id);
+          });
+          saveState();
+          renderSplitModule();
+          renderLineItemEditorRows();
+          showToast('Removed member.', 'info');
+        });
+
+        dom.addLineItemRowBtn.addEventListener('click', () => {
+          draftLineItems.push({
+            id: uid('li'),
+            label: '',
+            amount: 0,
+            participantIds: state.split.members.map((m) => m.id)
+          });
+          renderLineItemEditorRows();
+        });
+
+        dom.lineItemsContainer.addEventListener('input', (e) => {
+          const inp = e.target.closest('.li-input');
+          if (!inp) return;
+          const idx = Number(inp.dataset.liIdx);
+          const field = inp.dataset.field;
+          if (!draftLineItems[idx]) return;
+          if (field === 'amount') {
+            draftLineItems[idx].amount = Math.max(0, Number(inp.value) || 0);
+          } else if (field === 'label') {
+            draftLineItems[idx].label = inp.value;
+          }
+          updateExpenseDraftPreview();
+        });
+
+        dom.lineItemsContainer.addEventListener('change', (e) => {
+          const chk = e.target.closest('.li-participant-chk');
+          if (!chk) return;
+          const idx = Number(chk.dataset.liIdx);
+          const memberId = chk.dataset.memberId;
+          if (!draftLineItems[idx]) return;
+          const set = new Set(draftLineItems[idx].participantIds || []);
+          if (chk.checked) {
+            set.add(memberId);
+          } else if (set.size > 1) {
+            set.delete(memberId);
+          } else {
+            chk.checked = true;
+            showToast('Keep at least one participant.', 'warn');
+            return;
+          }
+          draftLineItems[idx].participantIds = Array.from(set);
+          renderLineItemEditorRows();
+        });
+
+        dom.lineItemsContainer.addEventListener('click', (e) => {
+          const btn = e.target.closest('.remove-li-btn');
+          if (!btn) return;
+          const idx = Number(btn.dataset.removeLi);
+          if (draftLineItems.length > 1 && draftLineItems[idx]) {
+            draftLineItems.splice(idx, 1);
+            renderLineItemEditorRows();
+          }
+        });
+
+        dom.expenseSharedCharges.addEventListener('input', updateExpenseDraftPreview);
+        dom.expenseForm.addEventListener('submit', handleExpenseSubmit);
+        dom.cancelExpenseEditBtn.addEventListener('click', resetExpenseForm);
+
+        dom.expensesList.addEventListener('click', (e) => {
+          const editBtn = e.target.closest('.edit-expense-btn');
+          if (editBtn) {
+            startEditingExpense(editBtn.dataset.editExpenseId);
+            return;
+          }
+          const delBtn = e.target.closest('.delete-expense-btn');
+          if (delBtn) {
+            deleteExpenseById(delBtn.dataset.deleteExpenseId);
+          }
+        });
+
+        dom.copyGroupSummaryBtn.addEventListener('click', () => {
+          copyPlainText(dom.groupChatSummaryText.value, 'Copied group summary.');
+        });
+
+        // Vault events
+        dom.vaultForm.addEventListener('submit', handleVaultSubmit);
+        dom.cancelVaultEditBtn.addEventListener('click', resetVaultForm);
+
+        dom.vaultFilterBtns.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            vaultFilter = btn.dataset.vaultFilter;
+            renderVaultModule();
+          });
+        });
+
+        dom.vaultSearchInput.addEventListener('input', (e) => {
+          vaultSearch = e.target.value;
+          renderVaultModule();
+        });
+
+        dom.vaultItemsList.addEventListener('click', (e) => {
+          const doneBtn = e.target.closest('.vault-service-btn');
+          if (doneBtn) {
+            markVaultServiceDone(doneBtn.dataset.vaultServiceDone);
+            return;
+          }
+          const editBtn = e.target.closest('.vault-edit-btn');
+          if (editBtn) {
+            startEditingVaultItem(editBtn.dataset.vaultEdit);
+            return;
+          }
+          const copyBtn = e.target.closest('.vault-copy-btn');
+          if (copyBtn) {
+            const item = state.vault.find((x) => x.id === copyBtn.dataset.vaultCopy);
+            if (!item) return;
+            const m = computeVaultMetrics(item);
+            const text = [
+              `ITEM: ${item.itemName} (${item.category})`,
+              `VENDOR: ${item.vendor || 'N/A'} | REF: ${item.serialRef || 'N/A'}`,
+              `WARRANTY EXPIRY: ${formatDateDisplay(m.warrantyDate)}`,
+              m.hasService
+                ? `NEXT SERVICE (${item.serviceType || 'Service'}): ${formatDateDisplay(m.nextServiceDate)}`
+                : 'RECURRING SERVICE: None'
+            ].join('\n');
+            copyPlainText(text, `Copied "${item.itemName}".`);
+            return;
+          }
+          const delBtn = e.target.closest('.vault-delete-btn');
+          if (delBtn) {
+            deleteVaultItemById(delBtn.dataset.vaultDelete);
+          }
+        });
+
+        // Claims events
+        dom.claimSubmittedDate.addEventListener('change', updateClaimExpectedPreview);
+        dom.claimTurnaroundDays.addEventListener('input', updateClaimExpectedPreview);
+        dom.claimForm.addEventListener('submit', handleClaimSubmit);
+        dom.cancelClaimEditBtn.addEventListener('click', resetClaimForm);
+
+        dom.claimFilterBtns.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            claimFilter = btn.dataset.claimFilter;
+            renderClaimsModule();
+          });
+        });
+
+        dom.claimsSearchInput.addEventListener('input', (e) => {
+          claimSearch = e.target.value;
+          renderClaimsModule();
+        });
+
+        dom.claimsList.addEventListener('change', (e) => {
+          const chk = e.target.closest('.claim-chk-toggle');
+          if (!chk) return;
+          const claim = state.claims.find((x) => x.id === chk.dataset.claimId);
+          if (!claim || !Array.isArray(claim.checklist)) return;
+          const item = claim.checklist.find((c) => c.id === chk.dataset.chkId);
+          if (!item) return;
+          item.done = chk.checked;
+          saveState();
+          renderClaimsModule();
+        });
+
+        dom.claimsList.addEventListener('click', (e) => {
+          const settleBtn = e.target.closest('.claim-settle-btn');
+          if (settleBtn) {
+            markClaimSettledById(settleBtn.dataset.claimSettle);
+            return;
+          }
+          const nudgeBtn = e.target.closest('.claim-nudge-btn');
+          if (nudgeBtn) {
+            const claim = state.claims.find((x) => x.id === nudgeBtn.dataset.claimNudge);
+            if (!claim) return;
+            const m = computeClaimMetrics(claim);
+            const msg = [
+              `Follow-up: ${claim.title} (${claim.type || 'Claim'})`,
+              `Ref: ${claim.sourceRef || 'N/A'}`,
+              `Submitted: ${formatDateDisplay(parseLocalDate(claim.submittedDate))} · Expected: ${formatDateDisplay(m.expectedDate)}`,
+              `Remaining: ${formatMoney(m.remainingAmount)} of ${formatMoney(m.totalAmount)}`,
+              `Please share status or settlement reference.`
+            ].join('\n');
+            copyPlainText(msg, `Copied follow-up for "${claim.title}".`);
+            return;
+          }
+          const editBtn = e.target.closest('.claim-edit-btn');
+          if (editBtn) {
+            startEditingClaim(editBtn.dataset.claimEdit);
+            return;
+          }
+          const delBtn = e.target.closest('.claim-delete-btn');
+          if (delBtn) {
+            deleteClaimById(delBtn.dataset.claimDelete);
+          }
+        });
+      }
+
+      function init() {
+        loadState();
+        dom.suiteCurrencySelect.value = state.currency;
+        applyViewportMode();
+        updateStatusClock();
+        setInterval(updateStatusClock, 30000);
+        resetExpenseForm();
+        resetVaultForm();
+        resetClaimForm();
+        bindEvents();
+        renderAll();
+      }
+
+      window.addEventListener('DOMContentLoaded', init);
+    })();
+  </script>
+</body>
+</html>
